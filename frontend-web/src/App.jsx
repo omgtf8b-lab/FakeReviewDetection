@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import ProductInspector from './pages/ProductInspector';
@@ -18,6 +18,8 @@ import Users from './pages/Users';
 import Workspace from './pages/Workspace';
 import PasswordRecovery from './pages/PasswordRecovery';
 
+const Marketplace = lazy(() => import('./marketplace/Marketplace'));
+
 function StaffOnly({children}) {
   const {user}=useAuth();
   return ['admin','engineer'].includes(user?.role)?children:<Navigate to="/review-check" replace />;
@@ -31,6 +33,7 @@ function Home() {
 function App() {
   return (
     <Routes>
+      <Route path="/marketplace/*" element={<Suspense fallback={<p role="status">Đang tải Marketplace…</p>}><Marketplace /></Suspense>} />
       {/* Public routes without dashboard layout */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
