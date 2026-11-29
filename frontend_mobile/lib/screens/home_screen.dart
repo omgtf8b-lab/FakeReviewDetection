@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../services/product_api_service.dart';
 import '../theme/app_theme.dart';
@@ -36,12 +37,13 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final result = await ProductApiService.getProducts(pageSize: 50);
       if (!mounted) return;
-      final cats = result.items
-          .map((p) => p.category)
-          .where((c) => c.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort();
+      final cats =
+          result.items
+              .map((p) => p.category)
+              .where((c) => c.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort();
       setState(() {
         _allProducts = result.items;
         _categories = ['Tất cả', ...cats];
@@ -125,12 +127,17 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, color: AppTheme.textSecondary),
+            icon: const Icon(
+              Icons.notifications_none_rounded,
+              color: AppTheme.textSecondary,
+            ),
             tooltip: 'Thông báo',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Hệ thống AI đang bảo vệ và quét đánh giá liên tục.'),
+                  content: Text(
+                    'Hệ thống AI đang bảo vệ và quét đánh giá liên tục.',
+                  ),
                   duration: Duration(seconds: 2),
                 ),
               );
@@ -152,7 +159,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => widget.onTabChange(1),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
@@ -167,11 +177,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.search_rounded, color: AppTheme.primaryBlueLight, size: 20),
+                      Icon(
+                        Icons.search_rounded,
+                        color: AppTheme.primaryBlueLight,
+                        size: 20,
+                      ),
                       SizedBox(width: 10),
                       Text(
                         'Tìm kiếm sản phẩm...',
-                        style: TextStyle(color: AppTheme.textMuted, fontSize: 13.5),
+                        style: TextStyle(
+                          color: AppTheme.textMuted,
+                          fontSize: 13.5,
+                        ),
                       ),
                     ],
                   ),
@@ -205,7 +222,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Colors.white.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.shield_outlined, color: Colors.white, size: 26),
+                      child: const Icon(
+                        Icons.shield_outlined,
+                        color: Colors.white,
+                        size: 26,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -240,7 +261,11 @@ class _HomeScreenState extends State<HomeScreen> {
               // Category Section
               const Text(
                 'Danh mục',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
+                ),
               ),
               const SizedBox(height: 8),
 
@@ -259,8 +284,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: Text(cat),
                         labelStyle: TextStyle(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? Colors.white : AppTheme.textSecondary,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.white
+                              : AppTheme.textSecondary,
                         ),
                         backgroundColor: Colors.white,
                         selectedColor: AppTheme.primaryBlue,
@@ -268,10 +297,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                           side: BorderSide(
-                            color: isSelected ? AppTheme.primaryBlue : AppTheme.surfaceBorder,
+                            color: isSelected
+                                ? AppTheme.primaryBlue
+                                : AppTheme.surfaceBorder,
                           ),
                         ),
-                        onSelected: (val) => setState(() => _selectedCategory = cat),
+                        onSelected: (val) =>
+                            setState(() => _selectedCategory = cat),
                       ),
                     );
                   },
@@ -285,12 +317,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   const Text(
                     'Sản phẩm nổi bật',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
                   TextButton(
                     onPressed: () => widget.onTabChange(2),
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 4,
+                      ),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
@@ -306,7 +345,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         SizedBox(width: 2),
-                        Icon(Icons.chevron_right, size: 16, color: AppTheme.primaryBlue),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 16,
+                          color: AppTheme.primaryBlue,
+                        ),
                       ],
                     ),
                   ),
@@ -347,12 +390,20 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Column(
           children: [
-            const Icon(Icons.wifi_off_rounded, size: 40, color: AppTheme.textMuted),
+            const Icon(
+              Icons.wifi_off_rounded,
+              size: 40,
+              color: AppTheme.textMuted,
+            ),
             const SizedBox(height: 10),
             Text(
               _errorMessage!,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
             ),
             const SizedBox(height: 14),
             ElevatedButton.icon(
@@ -362,7 +413,9 @@ class _HomeScreenState extends State<HomeScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryBlue,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
           ],
@@ -393,7 +446,9 @@ class _HomeScreenState extends State<HomeScreen> {
         return ProductCard(
           product: product,
           onTap: () {
-            debugPrint('[HomeScreen] Tapped product: id = ${product.id}, name = ${product.name}');
+            debugPrint(
+              '[HomeScreen] Tapped product: id = ${product.id}, name = ${product.name}',
+            );
             Navigator.push(
               context,
               MaterialPageRoute(

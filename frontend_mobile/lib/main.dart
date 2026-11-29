@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'screens/main_navigation_screen.dart';
 import 'services/auth_state.dart';
 import 'theme/app_theme.dart';
@@ -15,7 +16,7 @@ class FakeReviewDetectionApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Fake Review Detection',
+      title: 'FRD Market',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       builder: (context, child) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../models/review.dart';
 import '../services/review_api_service.dart';
@@ -18,7 +19,13 @@ class ProductReviewsScreen extends StatefulWidget {
 class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
   // Required filters: 'Tất cả', '5 sao', '4 sao', '3 sao', 'Đáng ngờ'
   String _selectedFilter = 'Tất cả';
-  final List<String> _filters = ['Tất cả', '5 sao', '4 sao', '3 sao', 'Đáng ngờ'];
+  final List<String> _filters = [
+    'Tất cả',
+    '5 sao',
+    '4 sao',
+    '3 sao',
+    'Đáng ngờ',
+  ];
   List<Review> _reviews = [];
   bool _isLoading = false;
 
@@ -34,9 +41,15 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
   Future<void> _loadReviews() async {
     try {
-      debugPrint('[ProductReviewsScreen] Loading reviews for product ${widget.product.id} from API');
-      final items = await ReviewApiService.getReviewsByProduct(widget.product.id);
-      debugPrint('[ProductReviewsScreen] Fetched ${items.length} reviews for product ${widget.product.id}');
+      debugPrint(
+        '[ProductReviewsScreen] Loading reviews for product ${widget.product.id} from API',
+      );
+      final items = await ReviewApiService.getReviewsByProduct(
+        widget.product.id,
+      );
+      debugPrint(
+        '[ProductReviewsScreen] Fetched ${items.length} reviews for product ${widget.product.id}',
+      );
       if (mounted) {
         setState(() {
           _reviews = items;
@@ -79,7 +92,11 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppTheme.textPrimary, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppTheme.textPrimary,
+            size: 20,
+          ),
           tooltip: 'Quay lại',
           onPressed: () => Navigator.pop(context),
         ),
@@ -109,7 +126,11 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                     color: AppTheme.primaryBlueSubtle,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(widget.product.icon, size: 24, color: AppTheme.primaryBlue),
+                  child: Icon(
+                    widget.product.icon,
+                    size: 24,
+                    color: AppTheme.primaryBlue,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -131,16 +152,27 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (widget.product.totalReviews > 0) ...[
-                            const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF59E0B)),
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 15,
+                              color: Color(0xFFF59E0B),
+                            ),
                             const SizedBox(width: 2),
                             Text(
                               '${widget.product.rating.toStringAsFixed(1)} • ${widget.product.totalReviews} đánh giá',
-                              style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppTheme.textSecondary,
+                              ),
                             ),
                           ] else ...[
                             const Text(
                               'Chưa có đánh giá',
-                              style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary, fontStyle: FontStyle.italic),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: AppTheme.textSecondary,
+                                fontStyle: FontStyle.italic,
+                              ),
                             ),
                           ],
                         ],
@@ -149,11 +181,16 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.riskHighBg,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.riskHigh.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: AppTheme.riskHigh.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: Text(
                     '${widget.product.fakeReviewsCount} Đáng ngờ',
@@ -178,7 +215,9 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                 children: _filters.map((filter) {
                   final isSelected = filter == _selectedFilter;
                   final isSuspiciousFilter = filter == 'Đáng ngờ';
-                  final Color activeColor = isSuspiciousFilter ? AppTheme.riskHigh : AppTheme.primaryBlue;
+                  final Color activeColor = isSuspiciousFilter
+                      ? AppTheme.riskHigh
+                      : AppTheme.primaryBlue;
 
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -187,10 +226,14 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                       label: Text(filter),
                       labelStyle: TextStyle(
                         fontSize: 11.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: isSelected
                             ? Colors.white
-                            : (isSuspiciousFilter ? AppTheme.riskHigh : AppTheme.textSecondary),
+                            : (isSuspiciousFilter
+                                  ? AppTheme.riskHigh
+                                  : AppTheme.textSecondary),
                       ),
                       backgroundColor: isSuspiciousFilter
                           ? AppTheme.riskHighBg
@@ -202,8 +245,8 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                           color: isSelected
                               ? activeColor
                               : (isSuspiciousFilter
-                                  ? AppTheme.riskHigh.withValues(alpha: 0.3)
-                                  : AppTheme.surfaceBorder),
+                                    ? AppTheme.riskHigh.withValues(alpha: 0.3)
+                                    : AppTheme.surfaceBorder),
                         ),
                       ),
                       onSelected: (val) {
@@ -243,53 +286,62 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : filteredReviews.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.rate_review_outlined, size: 44, color: AppTheme.textMuted),
-                              const SizedBox(height: 12),
-                              const Text(
-                                'Không có đánh giá phù hợp',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Hãy thử chọn bộ lọc khác để xem thêm đánh giá.',
-                                style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
-                              ),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.rate_review_outlined,
+                            size: 44,
+                            color: AppTheme.textMuted,
                           ),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                        itemCount: filteredReviews.length,
-                        itemBuilder: (context, index) {
-                          final review = filteredReviews[index];
-                          return ReviewCard(
-                            review: review,
-                            onTap: () {
-                              debugPrint('[ProductReviewsScreen] Tapped review card: review.id = ${review.id}, userId = ${review.userId}, content = ${review.content}');
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => ReviewDetailScreen(
-                                    review: review,
-                                    product: widget.product,
-                                  ),
-                                ),
-                              );
-                            },
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Không có đánh giá phù hợp',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Hãy thử chọn bộ lọc khác để xem thêm đánh giá.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                    itemCount: filteredReviews.length,
+                    itemBuilder: (context, index) {
+                      final review = filteredReviews[index];
+                      return ReviewCard(
+                        review: review,
+                        onTap: () {
+                          debugPrint(
+                            '[ProductReviewsScreen] Tapped review card: review.id = ${review.id}, userId = ${review.userId}, content = ${review.content}',
+                          );
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ReviewDetailScreen(
+                                review: review,
+                                product: widget.product,
+                              ),
+                            ),
                           );
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

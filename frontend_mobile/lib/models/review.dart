@@ -113,13 +113,15 @@ class Review {
     this.velocityAnomalyScore = 0.0,
     this.suspiciousPhrases = const [],
     this.limeContributions = const [],
-  })  : _inputAuthor = author,
-        _inputAuthorAvatar = authorAvatar,
-        _inputDate = date,
-        _inputTitle = title,
-        _customIsFake = isFake,
-        _customFakeConfidence = fakeConfidence,
-        _customIsAnalyzed = isAnalyzed ?? (prediction != null || fakeConfidence != null || isFake != null);
+  }) : _inputAuthor = author,
+       _inputAuthorAvatar = authorAvatar,
+       _inputDate = date,
+       _inputTitle = title,
+       _customIsFake = isFake,
+       _customFakeConfidence = fakeConfidence,
+       _customIsAnalyzed =
+           isAnalyzed ??
+           (prediction != null || fakeConfidence != null || isFake != null);
 
   factory Review.fromJson(Map<String, dynamic> json) {
     final rawUserId = (json['user_id'] as num?)?.toInt();
@@ -128,8 +130,11 @@ class Review {
         : null;
 
     ReviewPrediction? prediction;
-    if (json['prediction'] != null && json['prediction'] is Map<String, dynamic>) {
-      prediction = ReviewPrediction.fromJson(json['prediction'] as Map<String, dynamic>);
+    if (json['prediction'] != null &&
+        json['prediction'] is Map<String, dynamic>) {
+      prediction = ReviewPrediction.fromJson(
+        json['prediction'] as Map<String, dynamic>,
+      );
     }
 
     return Review(
@@ -187,7 +192,8 @@ class Review {
   }
 
   bool get isFake {
-    if (effectiveLabel == 'real' || effectiveLabel == 'fake') return effectiveLabel == 'fake';
+    if (effectiveLabel == 'real' || effectiveLabel == 'fake')
+      return effectiveLabel == 'fake';
     if (prediction != null) {
       return prediction!.predictedLabel == 'fake';
     }
@@ -217,7 +223,8 @@ class Review {
   }
 
   String get stateExplanation {
-    if (moderationLabel != null) return 'Nhãn đã được kiểm duyệt thủ công. Xác suất AI bên dưới được giữ để đối chiếu.';
+    if (moderationLabel != null)
+      return 'Nhãn đã được kiểm duyệt thủ công. Xác suất AI bên dưới được giữ để đối chiếu.';
     if (!isAnalyzed) return 'Đánh giá chưa qua mô hình phân tích';
     return isFake
         ? 'Có dấu hiệu là đánh giá được sinh bởi máy tính'

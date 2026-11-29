@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+import database
 import main,models,extended_models as ex
 from auth import get_current_user
 from database import Base,get_db
@@ -34,6 +35,8 @@ def client(monkeypatch):
     main.app.dependency_overrides[get_db]=override
     main.app.dependency_overrides[get_current_user]=lambda:SimpleNamespace(id=1,role='buyer')
     monkeypatch.setattr(product_links,'SessionLocal',factory)
+    monkeypatch.setattr(database,'SessionLocal',factory)
+    monkeypatch.setattr(main,'engine',engine)
     with TestClient(main.app) as c:yield c,factory
     main.app.dependency_overrides.clear();engine.dispose()
 

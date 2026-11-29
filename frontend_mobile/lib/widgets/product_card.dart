@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../theme/app_theme.dart';
 
@@ -6,11 +7,7 @@ class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback onTap;
 
-  const ProductCard({
-    super.key,
-    required this.product,
-    required this.onTap,
-  });
+  const ProductCard({super.key, required this.product, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -23,10 +20,7 @@ class ProductCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppTheme.surfaceBorder,
-            width: 1,
-          ),
+          border: Border.all(color: AppTheme.surfaceBorder, width: 1),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.025),
@@ -48,11 +42,14 @@ class ProductCard extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFDBEAFE), width: 1),
               ),
               clipBehavior: Clip.antiAlias,
-              child: product.imageUrl != null && product.imageUrl!.isNotEmpty ? Image.network(product.imageUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(product.icon, color: AppTheme.primaryBlue)) : Icon(
-                product.icon,
-                size: 34,
-                color: AppTheme.primaryBlue,
-              ),
+              child: product.imageUrl != null && product.imageUrl!.isNotEmpty
+                  ? Image.network(
+                      product.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) =>
+                          Icon(product.icon, color: AppTheme.primaryBlue),
+                    )
+                  : Icon(product.icon, size: 34, color: AppTheme.primaryBlue),
             ),
             const SizedBox(width: 12),
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../models/review.dart';
 
@@ -25,10 +26,13 @@ class MockData {
       trustScore: 42,
       riskLevel: RiskLevel.high,
       icon: Icons.headphones,
-      description:
-          'Tai nghe không dây cao cấp với công nghệ chống ồn chủ động Hybrid ANC, pin 36 giờ kèm hộp sạc và chuẩn kháng nước IPX7.',
+      description: 'Tai nghe không dây cao cấp với công nghệ chống ồn chủ động Hybrid ANC, pin 36 giờ kèm hộp sạc và chuẩn kháng nước IPX7.',
       verifiedBuyerPercentage: 54.0,
-      auditTags: ['Cụm đánh giá bot', 'Nghi vấn nhận hoa hồng', 'Tần suất đánh giá tăng đột biến'],
+      auditTags: [
+        'Cụm đánh giá bot',
+        'Nghi vấn nhận hoa hồng',
+        'Tần suất đánh giá tăng đột biến',
+      ],
       reviews: [
         Review(
           id: 'rev_101',
@@ -38,8 +42,7 @@ class MockData {
           rating: 5.0,
           date: '26/03/2026',
           title: 'Sản phẩm tốt, giao hàng nhanh',
-          content:
-              'Sản phẩm tốt, giao hàng nhanh. Tai nghe chống ồn tốt, âm thanh rõ nét và thời lượng pin dùng được lâu.',
+          content: 'Sản phẩm tốt, giao hàng nhanh. Tai nghe chống ồn tốt, âm thanh rõ nét và thời lượng pin dùng được lâu.',
           isFake: false,
           fakeConfidence: 0.05,
           isVerifiedPurchase: true,
@@ -49,8 +52,16 @@ class MockData {
           velocityAnomalyScore: 4.0,
           suspiciousPhrases: [],
           limeContributions: [
-            LimeContribution(phrase: 'giao hàng nhanh', weight: 0.22, isSuspicious: false),
-            LimeContribution(phrase: 'thời lượng pin dùng được lâu', weight: 0.31, isSuspicious: false),
+            LimeContribution(
+              phrase: 'giao hàng nhanh',
+              weight: 0.22,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'thời lượng pin dùng được lâu',
+              weight: 0.31,
+              isSuspicious: false,
+            ),
           ],
         ),
         Review(
@@ -61,8 +72,7 @@ class MockData {
           rating: 3.0,
           date: '25/03/2026',
           title: 'this product is very good and buy now',
-          content:
-              'this product is very good and buy now without thinking! Chất lượng 10/10 mua ngay không cần nghĩ âm thanh quá đỉnh cao!',
+          content: 'this product is very good and buy now without thinking! Chất lượng 10/10 mua ngay không cần nghĩ âm thanh quá đỉnh cao!',
           isFake: true,
           fakeConfidence: 0.87,
           isVerifiedPurchase: false,
@@ -79,8 +89,16 @@ class MockData {
             'mua ngay không cần nghĩ',
           ],
           limeContributions: [
-            LimeContribution(phrase: 'buy now without thinking', weight: 0.45, isSuspicious: true),
-            LimeContribution(phrase: 'mua ngay không cần nghĩ', weight: 0.38, isSuspicious: true),
+            LimeContribution(
+              phrase: 'buy now without thinking',
+              weight: 0.45,
+              isSuspicious: true,
+            ),
+            LimeContribution(
+              phrase: 'mua ngay không cần nghĩ',
+              weight: 0.38,
+              isSuspicious: true,
+            ),
             LimeContribution(phrase: '10/10', weight: 0.18, isSuspicious: true),
           ],
         ),
@@ -112,8 +130,7 @@ class MockData {
           rating: 4.0,
           date: '18/03/2026',
           title: 'Tai nghe đeo hàng ngày tốt, bass chắc',
-          content:
-              'Kết nối với điện thoại nhanh chóng. Vỏ hộp nhựa hơi nhẹ nhưng bản lề nam châm đóng chặt. Âm bass trầm ấm phù hợp nghe nhạc trẻ và EDM. Mic đàm thoại mức khá khi ở trong nhà.',
+          content: 'Kết nối với điện thoại nhanh chóng. Vỏ hộp nhựa hơi nhẹ nhưng bản lề nam châm đóng chặt. Âm bass trầm ấm phù hợp nghe nhạc trẻ và EDM. Mic đàm thoại mức khá khi ở trong nhà.',
           isFake: false,
           fakeConfidence: 0.08,
           isVerifiedPurchase: true,
@@ -123,9 +140,21 @@ class MockData {
           velocityAnomalyScore: 8.0,
           suspiciousPhrases: [],
           limeContributions: [
-            LimeContribution(phrase: 'vỏ hộp nhựa hơi nhẹ', weight: 0.25, isSuspicious: false),
-            LimeContribution(phrase: 'kết nối với điện thoại', weight: 0.22, isSuspicious: false),
-            LimeContribution(phrase: 'mic đàm thoại mức khá', weight: 0.29, isSuspicious: false),
+            LimeContribution(
+              phrase: 'vỏ hộp nhựa hơi nhẹ',
+              weight: 0.25,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'kết nối với điện thoại',
+              weight: 0.22,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'mic đàm thoại mức khá',
+              weight: 0.29,
+              isSuspicious: false,
+            ),
           ],
         ),
         Review(
@@ -144,10 +173,21 @@ class MockData {
           stylometricScore: 94.0,
           accountTrustScore: 10.0,
           velocityAnomalyScore: 96.0,
-          suspiciousPhrases: ['tuyệt vời nhất trong lịch sử nhân loại', 'mua ngay mua ngay'],
+          suspiciousPhrases: [
+            'tuyệt vời nhất trong lịch sử nhân loại',
+            'mua ngay mua ngay',
+          ],
           limeContributions: [
-            LimeContribution(phrase: 'tuyệt vời nhất trong lịch sử', weight: 0.46, isSuspicious: true),
-            LimeContribution(phrase: 'mua ngay mua ngay', weight: 0.40, isSuspicious: true),
+            LimeContribution(
+              phrase: 'tuyệt vời nhất trong lịch sử',
+              weight: 0.46,
+              isSuspicious: true,
+            ),
+            LimeContribution(
+              phrase: 'mua ngay mua ngay',
+              weight: 0.40,
+              isSuspicious: true,
+            ),
           ],
         ),
       ],
@@ -164,10 +204,12 @@ class MockData {
       trustScore: 48,
       riskLevel: RiskLevel.high,
       icon: Icons.blender,
-      description:
-          'Máy xay sinh tố công suất cao với 6 lưỡi dao bằng titan siêu bền, 10 tốc độ tùy chỉnh cùng chế độ xay đá tuyết mịn màng.',
+      description: 'Máy xay sinh tố công suất cao với 6 lưỡi dao bằng titan siêu bền, 10 tốc độ tùy chỉnh cùng chế độ xay đá tuyết mịn màng.',
       verifiedBuyerPercentage: 61.0,
-      auditTags: ['Nghi vấn tặng thẻ quà để nhận 5 sao', 'Phân cực đánh giá bất thường'],
+      auditTags: [
+        'Nghi vấn tặng thẻ quà để nhận 5 sao',
+        'Phân cực đánh giá bất thường',
+      ],
       reviews: [
         Review(
           id: 'rev_201',
@@ -177,8 +219,7 @@ class MockData {
           rating: 5.0,
           date: '3 ngày trước',
           title: 'Shop tặng thẻ cào 100k nếu đánh giá 5 sao',
-          content:
-              'Trong thùng hàng có kèm tờ rơi bảo gửi ảnh chụp đánh giá 5 sao sẽ được tặng thẻ nạp 100.000đ. Máy xay dùng cũng ổn nhưng mọi người nên cẩn trọng vì điểm số đang được đẩy lên cao.',
+          content: 'Trong thùng hàng có kèm tờ rơi bảo gửi ảnh chụp đánh giá 5 sao sẽ được tặng thẻ nạp 100.000đ. Máy xay dùng cũng ổn nhưng mọi người nên cẩn trọng vì điểm số đang được đẩy lên cao.',
           isFake: true,
           fakeConfidence: 0.88,
           isVerifiedPurchase: true,
@@ -191,8 +232,16 @@ class MockData {
           velocityAnomalyScore: 82.0,
           suspiciousPhrases: ['tặng thẻ cào 100k nếu đánh giá 5 sao'],
           limeContributions: [
-            LimeContribution(phrase: 'tặng thẻ nạp 100.000đ', weight: 0.45, isSuspicious: true),
-            LimeContribution(phrase: 'gửi ảnh chụp đánh giá 5 sao', weight: 0.36, isSuspicious: true),
+            LimeContribution(
+              phrase: 'tặng thẻ nạp 100.000đ',
+              weight: 0.45,
+              isSuspicious: true,
+            ),
+            LimeContribution(
+              phrase: 'gửi ảnh chụp đánh giá 5 sao',
+              weight: 0.36,
+              isSuspicious: true,
+            ),
           ],
         ),
         Review(
@@ -203,8 +252,7 @@ class MockData {
           rating: 4.0,
           date: '15/09/2026',
           title: 'Động cơ khỏe, xay đá viên nhanh',
-          content:
-              'Tôi đã dùng thử cho quán nước nhỏ. Lưỡi dao bén, xay đá viên và trái cây đông lạnh khá mịn. Vệ sinh cối xay dễ dàng với nước ấm.',
+          content: 'Tôi đã dùng thử cho quán nước nhỏ. Lưỡi dao bén, xay đá viên và trái cây đông lạnh khá mịn. Vệ sinh cối xay dễ dàng với nước ấm.',
           isFake: false,
           fakeConfidence: 0.04,
           isVerifiedPurchase: true,
@@ -214,8 +262,16 @@ class MockData {
           velocityAnomalyScore: 4.0,
           suspiciousPhrases: [],
           limeContributions: [
-            LimeContribution(phrase: 'dùng thử cho quán nước', weight: 0.32, isSuspicious: false),
-            LimeContribution(phrase: 'vệ sinh cối xay dễ dàng', weight: 0.28, isSuspicious: false),
+            LimeContribution(
+              phrase: 'dùng thử cho quán nước',
+              weight: 0.32,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'vệ sinh cối xay dễ dàng',
+              weight: 0.28,
+              isSuspicious: false,
+            ),
           ],
         ),
         Review(
@@ -251,10 +307,12 @@ class MockData {
       trustScore: 68,
       riskLevel: RiskLevel.moderate,
       icon: Icons.watch,
-      description:
-          'Đồng hồ theo dõi sức khỏe và luyện tập với cảm biến nhịp tim 24/7, đo SpO2, theo dõi giấc ngủ và thời lượng pin 14 ngày.',
+      description: 'Đồng hồ theo dõi sức khỏe và luyện tập với cảm biến nhịp tim 24/7, đo SpO2, theo dõi giấc ngủ và thời lượng pin 14 ngày.',
       verifiedBuyerPercentage: 74.0,
-      auditTags: ['Đợt tăng đánh giá vào cuối tuần', 'Mức độ cảm xúc bất thường'],
+      auditTags: [
+        'Đợt tăng đánh giá vào cuối tuần',
+        'Mức độ cảm xúc bất thường',
+      ],
       reviews: [
         Review(
           id: 'rev_301',
@@ -264,8 +322,7 @@ class MockData {
           rating: 5.0,
           date: 'Thứ 7 tuần trước',
           title: 'Đồng hồ kỳ diệu thay đổi cả cuộc đời tôi',
-          content:
-              'Thiết bị thần kỳ này giúp tôi giảm 5kg chỉ sau 3 ngày! Chiếc đồng hồ kỳ diệu thay đổi cả cuộc đời tôi hoàn toàn! Sẽ không bao giờ tháo ra!',
+          content: 'Thiết bị thần kỳ này giúp tôi giảm 5kg chỉ sau 3 ngày! Chiếc đồng hồ kỳ diệu thay đổi cả cuộc đời tôi hoàn toàn! Sẽ không bao giờ tháo ra!',
           isFake: true,
           fakeConfidence: 0.94,
           isVerifiedPurchase: false,
@@ -282,8 +339,16 @@ class MockData {
             'kỳ diệu thay đổi cả cuộc đời',
           ],
           limeContributions: [
-            LimeContribution(phrase: 'giảm 5kg chỉ sau 3 ngày', weight: 0.48, isSuspicious: true),
-            LimeContribution(phrase: 'kỳ diệu thay đổi cả cuộc đời', weight: 0.35, isSuspicious: true),
+            LimeContribution(
+              phrase: 'giảm 5kg chỉ sau 3 ngày',
+              weight: 0.48,
+              isSuspicious: true,
+            ),
+            LimeContribution(
+              phrase: 'kỳ diệu thay đổi cả cuộc đời',
+              weight: 0.35,
+              isSuspicious: true,
+            ),
           ],
         ),
         Review(
@@ -294,8 +359,7 @@ class MockData {
           rating: 4.0,
           date: '10/09/2026',
           title: 'Đo bước chân chuẩn và pin trâu',
-          content:
-              'So sánh số bước chân đo được với ứng dụng trên điện thoại thì sai số dưới 5%. Đo giấc ngủ ghi nhận giờ thức giấc khá chính xác. Giao diện ứng dụng dễ nhìn.',
+          content: 'So sánh số bước chân đo được với ứng dụng trên điện thoại thì sai số dưới 5%. Đo giấc ngủ ghi nhận giờ thức giấc khá chính xác. Giao diện ứng dụng dễ nhìn.',
           isFake: false,
           fakeConfidence: 0.03,
           isVerifiedPurchase: true,
@@ -305,8 +369,16 @@ class MockData {
           velocityAnomalyScore: 6.0,
           suspiciousPhrases: [],
           limeContributions: [
-            LimeContribution(phrase: 'sai số dưới 5%', weight: 0.35, isSuspicious: false),
-            LimeContribution(phrase: 'so sánh số bước chân', weight: 0.25, isSuspicious: false),
+            LimeContribution(
+              phrase: 'sai số dưới 5%',
+              weight: 0.35,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'so sánh số bước chân',
+              weight: 0.25,
+              isSuspicious: false,
+            ),
           ],
         ),
         Review(
@@ -343,8 +415,7 @@ class MockData {
       trustScore: 76,
       riskLevel: RiskLevel.moderate,
       icon: Icons.lightbulb,
-      description:
-          'Đèn bàn LED chống cận thị có thể điều chỉnh độ sáng và nhiệt độ màu, tích hợp đế sạc không dây cho điện thoại và cổng USB.',
+      description: 'Đèn bàn LED chống cận thị có thể điều chỉnh độ sáng và nhiệt độ màu, tích hợp đế sạc không dây cho điện thoại và cổng USB.',
       verifiedBuyerPercentage: 81.0,
       auditTags: ['Tỉ lệ đánh giá tự nhiên cao'],
       reviews: [
@@ -356,8 +427,7 @@ class MockData {
           rating: 5.0,
           date: '29/08/2026',
           title: 'Ánh sáng êm dịu, rất hợp làm việc ban đêm',
-          content:
-              'Đèn có dải màu từ 2700K đến 6500K chuyển đổi rất mượt mà. Sạc không dây ở chân đế sạc qua đêm cho iPhone rất tiện lợi. Khớp kim loại gập mở êm và chắc chắn.',
+          content: 'Đèn có dải màu từ 2700K đến 6500K chuyển đổi rất mượt mà. Sạc không dây ở chân đế sạc qua đêm cho iPhone rất tiện lợi. Khớp kim loại gập mở êm và chắc chắn.',
           isFake: false,
           fakeConfidence: 0.06,
           isVerifiedPurchase: true,
@@ -367,8 +437,16 @@ class MockData {
           velocityAnomalyScore: 10.0,
           suspiciousPhrases: [],
           limeContributions: [
-            LimeContribution(phrase: 'dải màu từ 2700K đến 6500K', weight: 0.38, isSuspicious: false),
-            LimeContribution(phrase: 'khớp kim loại gập mở êm', weight: 0.26, isSuspicious: false),
+            LimeContribution(
+              phrase: 'dải màu từ 2700K đến 6500K',
+              weight: 0.38,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'khớp kim loại gập mở êm',
+              weight: 0.26,
+              isSuspicious: false,
+            ),
           ],
         ),
         Review(
@@ -387,10 +465,21 @@ class MockData {
           stylometricScore: 89.0,
           accountTrustScore: 25.0,
           velocityAnomalyScore: 85.0,
-          suspiciousPhrases: ['mua ngay mua ngay', 'thần thánh tốt nhất quả đất'],
+          suspiciousPhrases: [
+            'mua ngay mua ngay',
+            'thần thánh tốt nhất quả đất',
+          ],
           limeContributions: [
-            LimeContribution(phrase: 'mua ngay mua ngay', weight: 0.44, isSuspicious: true),
-            LimeContribution(phrase: 'thần thánh tốt nhất', weight: 0.36, isSuspicious: true),
+            LimeContribution(
+              phrase: 'mua ngay mua ngay',
+              weight: 0.44,
+              isSuspicious: true,
+            ),
+            LimeContribution(
+              phrase: 'thần thánh tốt nhất',
+              weight: 0.36,
+              isSuspicious: true,
+            ),
           ],
         ),
         Review(
@@ -426,8 +515,7 @@ class MockData {
       trustScore: 92,
       riskLevel: RiskLevel.low,
       icon: Icons.mouse,
-      description:
-          'Chuột gaming không dây trọng lượng siêu nhẹ 58g, mắt đọc quang học 26K DPI, switch quang học chống double-click và pin 80 giờ.',
+      description: 'Chuột gaming không dây trọng lượng siêu nhẹ 58g, mắt đọc quang học 26K DPI, switch quang học chống double-click và pin 80 giờ.',
       verifiedBuyerPercentage: 94.0,
       auditTags: ['Độ tin cậy xác thực cao', 'Đa số người mua thực tế'],
       reviews: [
@@ -439,8 +527,7 @@ class MockData {
           rating: 5.0,
           date: '24/09/2026',
           title: 'Cảm giác lướt êm, click nảy và phản hồi nhạy',
-          content:
-              'Chuột rất nhẹ, di chuyển trên lót chuột vải cực kỳ êm. Switch quang học bấm đanh và không lo bị lỗi double-click. Phần mềm tùy biến nhẹ nhàng.',
+          content: 'Chuột rất nhẹ, di chuyển trên lót chuột vải cực kỳ êm. Switch quang học bấm đanh và không lo bị lỗi double-click. Phần mềm tùy biến nhẹ nhàng.',
           isFake: false,
           fakeConfidence: 0.02,
           isVerifiedPurchase: true,
@@ -450,8 +537,16 @@ class MockData {
           velocityAnomalyScore: 3.0,
           suspiciousPhrases: [],
           limeContributions: [
-            LimeContribution(phrase: 'switch quang học bấm đanh', weight: 0.35, isSuspicious: false),
-            LimeContribution(phrase: 'không lo bị lỗi double-click', weight: 0.30, isSuspicious: false),
+            LimeContribution(
+              phrase: 'switch quang học bấm đanh',
+              weight: 0.35,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'không lo bị lỗi double-click',
+              weight: 0.30,
+              isSuspicious: false,
+            ),
           ],
         ),
         Review(
@@ -491,8 +586,16 @@ class MockData {
           velocityAnomalyScore: 88.0,
           suspiciousPhrases: ['bắn đâu trúng đó', 'mua ngay mua ngay'],
           limeContributions: [
-            LimeContribution(phrase: 'mua ngay mua ngay', weight: 0.46, isSuspicious: true),
-            LimeContribution(phrase: 'đỉnh cao nhất vũ trụ', weight: 0.38, isSuspicious: true),
+            LimeContribution(
+              phrase: 'mua ngay mua ngay',
+              weight: 0.46,
+              isSuspicious: true,
+            ),
+            LimeContribution(
+              phrase: 'đỉnh cao nhất vũ trụ',
+              weight: 0.38,
+              isSuspicious: true,
+            ),
           ],
         ),
       ],
@@ -509,8 +612,7 @@ class MockData {
       trustScore: 96,
       riskLevel: RiskLevel.low,
       icon: Icons.chair,
-      description:
-          'Ghế văn phòng công thái học hỗ trợ cột sống thắt lưng, tay vịn điều chỉnh 3D, lưới cao cấp thoáng khí và chân hợp kim nhôm chịu lực.',
+      description: 'Ghế văn phòng công thái học hỗ trợ cột sống thắt lưng, tay vịn điều chỉnh 3D, lưới cao cấp thoáng khí và chân hợp kim nhôm chịu lực.',
       verifiedBuyerPercentage: 96.0,
       auditTags: ['Độ tin cậy xác thực cao', 'Nhịp độ đánh giá tự nhiên'],
       reviews: [
@@ -522,8 +624,7 @@ class MockData {
           rating: 5.0,
           date: '12/09/2026',
           title: 'Đỡ đau lưng rõ rệt khi làm việc 10 tiếng mỗi ngày',
-          content:
-              'Là người ngồi làm việc trước máy tính nhiều giờ mỗi ngày, chiếc ghế này giúp đỡ mỏi lưng rất nhiều. Lắp ráp mất khoảng 25 phút với sách hướng dẫn chi tiết. Chất liệu khung và lưới rất hoàn thiện.',
+          content: 'Là người ngồi làm việc trước máy tính nhiều giờ mỗi ngày, chiếc ghế này giúp đỡ mỏi lưng rất nhiều. Lắp ráp mất khoảng 25 phút với sách hướng dẫn chi tiết. Chất liệu khung và lưới rất hoàn thiện.',
           isFake: false,
           fakeConfidence: 0.01,
           isVerifiedPurchase: true,
@@ -533,8 +634,16 @@ class MockData {
           velocityAnomalyScore: 2.0,
           suspiciousPhrases: [],
           limeContributions: [
-            LimeContribution(phrase: 'lắp ráp mất khoảng 25 phút', weight: 0.36, isSuspicious: false),
-            LimeContribution(phrase: 'đỡ mỏi lưng rất nhiều', weight: 0.29, isSuspicious: false),
+            LimeContribution(
+              phrase: 'lắp ráp mất khoảng 25 phút',
+              weight: 0.36,
+              isSuspicious: false,
+            ),
+            LimeContribution(
+              phrase: 'đỡ mỏi lưng rất nhiều',
+              weight: 0.29,
+              isSuspicious: false,
+            ),
           ],
         ),
         Review(
@@ -568,14 +677,28 @@ class MockData {
           isFake: true,
           fakeConfidence: 0.85,
           isVerifiedPurchase: false,
-          flaggedReasons: ['Quảng cáo chữa bệnh phi thực tế', 'Chưa xác thực mua hàng'],
+          flaggedReasons: [
+            'Quảng cáo chữa bệnh phi thực tế',
+            'Chưa xác thực mua hàng',
+          ],
           stylometricScore: 86.0,
           accountTrustScore: 22.0,
           velocityAnomalyScore: 84.0,
-          suspiciousPhrases: ['hết đau cột sống vĩnh viễn', 'mua ngay không mua sẽ hối hận'],
+          suspiciousPhrases: [
+            'hết đau cột sống vĩnh viễn',
+            'mua ngay không mua sẽ hối hận',
+          ],
           limeContributions: [
-            LimeContribution(phrase: 'hết đau cột sống vĩnh viễn', weight: 0.42, isSuspicious: true),
-            LimeContribution(phrase: 'mua ngay không mua sẽ hối hận', weight: 0.38, isSuspicious: true),
+            LimeContribution(
+              phrase: 'hết đau cột sống vĩnh viễn',
+              weight: 0.42,
+              isSuspicious: true,
+            ),
+            LimeContribution(
+              phrase: 'mua ngay không mua sẽ hối hận',
+              weight: 0.38,
+              isSuspicious: true,
+            ),
           ],
         ),
       ],
@@ -587,10 +710,9 @@ class MockData {
       products.fold(0, (sum, p) => sum + p.totalReviews);
   static int get totalFakeReviewsDetected =>
       products.fold(0, (sum, p) => sum + p.fakeReviewsCount);
-  static int get overallFakePercentage =>
-      totalReviewsAnalyzed == 0
-          ? 0
-          : ((totalFakeReviewsDetected / totalReviewsAnalyzed) * 100).round();
+  static int get overallFakePercentage => totalReviewsAnalyzed == 0
+      ? 0
+      : ((totalFakeReviewsDetected / totalReviewsAnalyzed) * 100).round();
   static int get highRiskProductsCount =>
       products.where((p) => p.riskLevel == RiskLevel.high).length;
 }

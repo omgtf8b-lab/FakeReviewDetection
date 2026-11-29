@@ -1,0 +1,407 @@
+{
+  "synthetic_1000": {
+    "purchase_support": {
+      "data_kind": "synthetic",
+      "version": "purchase-support-v1",
+      "status": "CONSIDER",
+      "conclusion": "Có thể cân nhắc mua, nhưng nên xem thêm các phản hồi tiêu cực.",
+      "score": 60.0,
+      "support_percent": 60.0,
+      "numerator_positive_low_signal": 600,
+      "denominator_joint_eligible": 1000,
+      "excluded_records": 0,
+      "exclusions": {
+        "insufficient_content": 0,
+        "missing_sentiment_among_usable": 0
+      },
+      "low_signal_percent": 75.0,
+      "suspicious_percent": 25.0,
+      "uncertain_percent": 0.0,
+      "positive_within_low_signal_joint_percent": 80.0,
+      "sentiment_available_percent": 100.0,
+      "sentiment": {
+        "method": "source_rating_or_validated_model",
+        "counts": {
+          "positive": 850,
+          "neutral": 150,
+          "negative": 0,
+          "unassessed": 0
+        }
+      },
+      "collected_reviews": 1000,
+      "usable_reviews": 1000,
+      "analyzed_reviews": 1000,
+      "selected_reviews": 1000,
+      "total_reported_reviews": 1000,
+      "reference_coverage_ratio": 1,
+      "missing_source_ids": 0,
+      "sampling_method": "all_collected_not_all_source_reviews",
+      "confidence": "limited_descriptive_sample",
+      "policy": {
+        "min_reviews": 30,
+        "min_joint_ratio": 0.5,
+        "min_coverage": 0.05,
+        "max_missing_id_ratio": 0.2,
+        "consider_score": 60.0,
+        "caution_below": 40.0,
+        "require_reported_total": true
+      },
+      "reasons": [],
+      "formula": "P/N × 100; P = ít dấu hiệu và tích cực, N = đủ thông tin cả hai khía cạnh",
+      "limitations": [
+        "Phân nhóm theo sao không phải phân tích NLP nội dung.",
+        "Tổng nguồn có thể gồm lượt chấm sao không có nội dung; độ phủ theo số bản ghi chỉ là tham khảo.",
+        "Mẫu thuận tiện có thể thiên lệch; đủ số lượng không bảo đảm đại diện.",
+        "Ngưỡng tham khảo chưa được hiệu chuẩn khoa học. Điểm không phải xác suất sản phẩm tốt, hàng thật hoặc chắc chắn hài lòng."
+      ],
+      "reported_total_basis": "user_declared_total_not_independently_verified"
+    },
+    "scope": {
+      "analysis_mode": "all",
+      "sampling_method": "all_collected_records_not_all_marketplace_reviews",
+      "source_reported_total": 1000,
+      "raw_batch_records": 1000,
+      "batch_count": 1,
+      "collection_run_record_budget": null,
+      "collected_records": 1000,
+      "valid_records": 1000,
+      "selected_records": 1000,
+      "analyzed_records": 1000,
+      "unique_source_ids": 1000,
+      "missing_source_ids": 0,
+      "coverage_ratio": 1,
+      "analysis_coverage_ratio": 1,
+      "coverage_basis": "unique_source_ids_vs_reported_total",
+      "coverage_warning": "Số nguồn công bố có thể khác số review có nội dung. Thiếu ID thì chưa xác minh bao phủ hoặc số người độc lập.",
+      "groups": {
+        "low_signals": 750,
+        "suspected_spam": 250,
+        "uncertain": 0
+      },
+      "sentiment": {
+        "method": "source_rating_or_validated_model",
+        "counts": {
+          "positive": 850,
+          "neutral": 150,
+          "negative": 0,
+          "unassessed": 0,
+          "neutral_or_unknown": 150,
+          "mixed": 0
+        }
+      },
+      "reference_threshold_percent": 50,
+      "trend_status": "insufficient_model_or_sample_evidence",
+      "purchase_recommendation": null,
+      "identity_warning": "Ít dấu hiệu không chứng minh người thật, hàng thật hoặc bảo đảm đáng mua."
+    },
+    "summary": {
+      "observed_reviews": 1000,
+      "reviews_with_signals": 250,
+      "analysis_review_count": 1000,
+      "signal_percentage": 25.0,
+      "source_review_ids": 1000,
+      "missing_source_review_ids": 0,
+      "metadata_coverage": {
+        "scope": "collected_records",
+        "records": 1000,
+        "author_ids": 0,
+        "ratings": 1000,
+        "dates": 0
+      },
+      "text_reviews": 1000,
+      "analyzable_text_reviews": 1000,
+      "label_only_fragments": 0,
+      "reviews_with_quality_warnings": 0,
+      "reviews_with_media": 0,
+      "rating_distribution": {
+        "5": 850,
+        "3": 150
+      },
+      "nlp_reviews": 0,
+      "reported_total": 1000,
+      "coverage": "unknown",
+      "verdict": "signals_detected",
+      "product_authenticity": "not_verified",
+      "human_authorship": "not_verified"
+    }
+  },
+  "real_reader_5": {
+    "purchase_support": {
+      "data_kind": "user_supplied_unverified",
+      "version": "purchase-support-v1",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "conclusion": "Chưa đủ dữ liệu để đưa ra khuyến nghị mua hàng đáng tin cậy.",
+      "score": null,
+      "support_percent": null,
+      "numerator_positive_low_signal": 0,
+      "denominator_joint_eligible": 0,
+      "excluded_records": 5,
+      "exclusions": {
+        "insufficient_content": 1,
+        "missing_sentiment_among_usable": 4
+      },
+      "low_signal_percent": 80.0,
+      "suspicious_percent": 0.0,
+      "uncertain_percent": 20.0,
+      "positive_within_low_signal_joint_percent": null,
+      "sentiment_available_percent": 0.0,
+      "sentiment": {
+        "method": "source_rating_or_validated_model",
+        "counts": {
+          "positive": 0,
+          "neutral": 0,
+          "negative": 0,
+          "unassessed": 5
+        }
+      },
+      "collected_reviews": 5,
+      "usable_reviews": 4,
+      "analyzed_reviews": 4,
+      "selected_reviews": 5,
+      "total_reported_reviews": null,
+      "reference_coverage_ratio": null,
+      "missing_source_ids": 5,
+      "sampling_method": "first_observed_order_not_random",
+      "confidence": "insufficient",
+      "policy": {
+        "min_reviews": 30,
+        "min_joint_ratio": 0.5,
+        "min_coverage": 0.05,
+        "max_missing_id_ratio": 0.2,
+        "consider_score": 60.0,
+        "caution_below": 40.0,
+        "require_reported_total": true
+      },
+      "reasons": [
+        {
+          "code": "small_joint_sample",
+          "message": "Chỉ có 0 review đủ hai loại thông tin; mức tham khảo tối thiểu là 30."
+        },
+        {
+          "code": "insufficient_joint_information",
+          "message": "Nhiều review thiếu nội dung kiểm tra hoặc thiếu sao/sentiment hợp lệ."
+        },
+        {
+          "code": "unknown_source_total",
+          "message": "Chưa biết tổng đánh giá nguồn để đối chiếu độ phủ."
+        },
+        {
+          "code": "uncertain_source_identity",
+          "message": "Thiếu nhiều ID nguồn nên chưa xác minh chồng lặp hoặc số người độc lập."
+        }
+      ],
+      "formula": "P/N × 100; P = ít dấu hiệu và tích cực, N = đủ thông tin cả hai khía cạnh",
+      "limitations": [
+        "Phân nhóm theo sao không phải phân tích NLP nội dung.",
+        "Tổng nguồn có thể gồm lượt chấm sao không có nội dung; độ phủ theo số bản ghi chỉ là tham khảo.",
+        "Mẫu thuận tiện có thể thiên lệch; đủ số lượng không bảo đảm đại diện.",
+        "Ngưỡng tham khảo chưa được hiệu chuẩn khoa học. Điểm không phải xác suất sản phẩm tốt, hàng thật hoặc chắc chắn hài lòng."
+      ],
+      "reported_total_basis": "user_declared_total_not_independently_verified"
+    },
+    "scope": {
+      "analysis_mode": "first_1000",
+      "sampling_method": "first_observed_order_not_random",
+      "source_reported_total": null,
+      "raw_batch_records": 5,
+      "batch_count": 1,
+      "collection_run_record_budget": null,
+      "collected_records": 5,
+      "valid_records": 4,
+      "selected_records": 5,
+      "analyzed_records": 4,
+      "unique_source_ids": 0,
+      "missing_source_ids": 5,
+      "coverage_ratio": null,
+      "analysis_coverage_ratio": null,
+      "coverage_basis": "unknown_total_or_source_identity",
+      "coverage_warning": "Số nguồn công bố có thể khác số review có nội dung. Thiếu ID thì chưa xác minh bao phủ hoặc số người độc lập.",
+      "groups": {
+        "low_signals": 4,
+        "suspected_spam": 0,
+        "uncertain": 1
+      },
+      "sentiment": {
+        "method": "source_rating_or_validated_model",
+        "counts": {
+          "positive": 0,
+          "neutral": 0,
+          "negative": 0,
+          "unassessed": 5,
+          "neutral_or_unknown": 5,
+          "mixed": 0
+        }
+      },
+      "reference_threshold_percent": 50,
+      "trend_status": "insufficient_model_or_sample_evidence",
+      "purchase_recommendation": null,
+      "identity_warning": "Ít dấu hiệu không chứng minh người thật, hàng thật hoặc bảo đảm đáng mua."
+    },
+    "summary": {
+      "observed_reviews": 5,
+      "reviews_with_signals": 0,
+      "analysis_review_count": 4,
+      "signal_percentage": 0.0,
+      "source_review_ids": 0,
+      "missing_source_review_ids": 5,
+      "metadata_coverage": {
+        "scope": "collected_records",
+        "records": 5,
+        "author_ids": 0,
+        "ratings": 0,
+        "dates": 0
+      },
+      "text_reviews": 5,
+      "analyzable_text_reviews": 4,
+      "label_only_fragments": 1,
+      "reviews_with_quality_warnings": 5,
+      "reviews_with_media": 5,
+      "rating_distribution": {},
+      "nlp_reviews": 0,
+      "reported_total": null,
+      "coverage": "unknown",
+      "verdict": "insufficient_data",
+      "product_authenticity": "not_verified",
+      "human_authorship": "not_verified"
+    }
+  },
+  "synthetic_10_of_2000": {
+    "purchase_support": {
+      "data_kind": "synthetic",
+      "version": "purchase-support-v1",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "conclusion": "Chưa đủ dữ liệu để đưa ra khuyến nghị mua hàng đáng tin cậy.",
+      "score": null,
+      "support_percent": null,
+      "numerator_positive_low_signal": 10,
+      "denominator_joint_eligible": 10,
+      "excluded_records": 0,
+      "exclusions": {
+        "insufficient_content": 0,
+        "missing_sentiment_among_usable": 0
+      },
+      "low_signal_percent": 100.0,
+      "suspicious_percent": 0.0,
+      "uncertain_percent": 0.0,
+      "positive_within_low_signal_joint_percent": 100.0,
+      "sentiment_available_percent": 100.0,
+      "sentiment": {
+        "method": "source_rating_or_validated_model",
+        "counts": {
+          "positive": 10,
+          "neutral": 0,
+          "negative": 0,
+          "unassessed": 0
+        }
+      },
+      "collected_reviews": 10,
+      "usable_reviews": 10,
+      "analyzed_reviews": 10,
+      "selected_reviews": 10,
+      "total_reported_reviews": 2000,
+      "reference_coverage_ratio": 0.005,
+      "missing_source_ids": 0,
+      "sampling_method": "first_observed_order_not_random",
+      "confidence": "insufficient",
+      "policy": {
+        "min_reviews": 30,
+        "min_joint_ratio": 0.5,
+        "min_coverage": 0.05,
+        "max_missing_id_ratio": 0.2,
+        "consider_score": 60.0,
+        "caution_below": 40.0,
+        "require_reported_total": true
+      },
+      "reasons": [
+        {
+          "code": "small_joint_sample",
+          "message": "Chỉ có 10 review đủ hai loại thông tin; mức tham khảo tối thiểu là 30."
+        },
+        {
+          "code": "low_coverage",
+          "message": "Độ phủ tham khảo còn thấp so với tổng nguồn công bố."
+        }
+      ],
+      "formula": "P/N × 100; P = ít dấu hiệu và tích cực, N = đủ thông tin cả hai khía cạnh",
+      "limitations": [
+        "Phân nhóm theo sao không phải phân tích NLP nội dung.",
+        "Tổng nguồn có thể gồm lượt chấm sao không có nội dung; độ phủ theo số bản ghi chỉ là tham khảo.",
+        "Mẫu thuận tiện có thể thiên lệch; đủ số lượng không bảo đảm đại diện.",
+        "Ngưỡng tham khảo chưa được hiệu chuẩn khoa học. Điểm không phải xác suất sản phẩm tốt, hàng thật hoặc chắc chắn hài lòng."
+      ],
+      "reported_total_basis": "user_declared_total_not_independently_verified"
+    },
+    "scope": {
+      "analysis_mode": "first_1000",
+      "sampling_method": "first_observed_order_not_random",
+      "source_reported_total": 2000,
+      "raw_batch_records": 10,
+      "batch_count": 1,
+      "collection_run_record_budget": null,
+      "collected_records": 10,
+      "valid_records": 10,
+      "selected_records": 10,
+      "analyzed_records": 10,
+      "unique_source_ids": 10,
+      "missing_source_ids": 0,
+      "coverage_ratio": 0.005,
+      "analysis_coverage_ratio": 0.005,
+      "coverage_basis": "unique_source_ids_vs_reported_total",
+      "coverage_warning": "Số nguồn công bố có thể khác số review có nội dung. Thiếu ID thì chưa xác minh bao phủ hoặc số người độc lập.",
+      "groups": {
+        "low_signals": 10,
+        "suspected_spam": 0,
+        "uncertain": 0
+      },
+      "sentiment": {
+        "method": "source_rating_or_validated_model",
+        "counts": {
+          "positive": 10,
+          "neutral": 0,
+          "negative": 0,
+          "unassessed": 0,
+          "neutral_or_unknown": 0,
+          "mixed": 0
+        }
+      },
+      "reference_threshold_percent": 50,
+      "trend_status": "insufficient_model_or_sample_evidence",
+      "purchase_recommendation": null,
+      "identity_warning": "Ít dấu hiệu không chứng minh người thật, hàng thật hoặc bảo đảm đáng mua."
+    },
+    "summary": {
+      "observed_reviews": 10,
+      "reviews_with_signals": 0,
+      "analysis_review_count": 10,
+      "signal_percentage": 0.0,
+      "source_review_ids": 10,
+      "missing_source_review_ids": 0,
+      "metadata_coverage": {
+        "scope": "collected_records",
+        "records": 10,
+        "author_ids": 0,
+        "ratings": 10,
+        "dates": 0
+      },
+      "text_reviews": 10,
+      "analyzable_text_reviews": 10,
+      "label_only_fragments": 0,
+      "reviews_with_quality_warnings": 0,
+      "reviews_with_media": 0,
+      "rating_distribution": {
+        "5": 10
+      },
+      "nlp_reviews": 0,
+      "reported_total": 2000,
+      "coverage": "partial",
+      "verdict": "no_obvious_signals",
+      "product_authenticity": "not_verified",
+      "human_authorship": "not_verified"
+    }
+  },
+  "evidence": {
+    "real_input_sha256": "911ec46716f5327a54958466d949bff65c013c6dbd2ba6f2f1d2e00e6a022992",
+    "real_text_removed": true,
+    "kind": "UI component cases; not a new live collection"
+  }
+}

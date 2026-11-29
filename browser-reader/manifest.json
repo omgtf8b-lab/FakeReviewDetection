@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Fake Review Reader",
-  "version": "1.0.0",
-  "description": "Đọc review hiển thị trên trang sản phẩm khi bạn bấm thu thập.",
+  "version": "1.3.13",
+  "description": "\u0110\u1ecdc review hi\u1ec3n th\u1ecb tr\u00ean trang s\u1ea3n ph\u1ea9m khi b\u1ea1n b\u1ea5m thu th\u1eadp.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -10,5 +10,27 @@
   ],
   "action": {
     "default_popup": "popup.html"
-  }
+  },
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "host_permissions": [
+    "https://*.lazada.vn/*",
+    "https://*.shopee.vn/*",
+    "https://*.tiktok.com/*",
+    "https://*.tiktokshop.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "js": [
+        "web-bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../widgets/external_login.dart';
 import '../services/auth_api_service.dart';
 import '../services/auth_state.dart';
@@ -70,8 +71,11 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppTheme.textPrimary, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppTheme.textPrimary,
+            size: 20,
+          ),
           tooltip: 'Quay lại',
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -123,10 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Text(
                   'Đăng nhập để quản lý tài khoản và đánh giá của bạn',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 28),
 
@@ -183,28 +184,37 @@ class _LoginScreenState extends State<LoginScreen> {
                     prefixIcon: const Icon(Icons.email_outlined, size: 20),
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppTheme.surfaceBorder),
+                      borderSide: const BorderSide(
+                        color: AppTheme.surfaceBorder,
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppTheme.surfaceBorder),
+                      borderSide: const BorderSide(
+                        color: AppTheme.surfaceBorder,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide:
-                          const BorderSide(color: AppTheme.primaryBlue, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppTheme.primaryBlue,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Vui lòng nhập email.';
                     }
-                    final emailRegex =
-                        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                    final emailRegex = RegExp(
+                      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                    );
                     if (!emailRegex.hasMatch(value.trim())) {
                       return 'Định dạng email không hợp lệ.';
                     }
@@ -245,20 +255,28 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppTheme.surfaceBorder),
+                      borderSide: const BorderSide(
+                        color: AppTheme.surfaceBorder,
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppTheme.surfaceBorder),
+                      borderSide: const BorderSide(
+                        color: AppTheme.surfaceBorder,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide:
-                          const BorderSide(color: AppTheme.primaryBlue, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppTheme.primaryBlue,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   validator: (value) {
@@ -281,8 +299,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryBlue,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor:
-                            AppTheme.primaryBlue.withValues(alpha: 0.6),
+                        disabledBackgroundColor: AppTheme.primaryBlue
+                            .withValues(alpha: 0.6),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -298,8 +316,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(Colors.white),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
                                   ),
                                 ),
                                 SizedBox(width: 10),

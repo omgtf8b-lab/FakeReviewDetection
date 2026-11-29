@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import '../config/api_config.dart';
 import '../models/product.dart';
 
@@ -28,7 +30,9 @@ class ProductListResult {
 class ProductApiService {
   static http.Client _client = http.Client();
   @visibleForTesting
-  static void setClientForTesting(http.Client client) { _client = client; }
+  static void setClientForTesting(http.Client client) {
+    _client = client;
+  }
 
   static Future<ProductListResult> getProducts({
     String? search,
@@ -56,7 +60,8 @@ class ProductApiService {
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> body = json.decode(response.body) as Map<String, dynamic>;
+        final Map<String, dynamic> body =
+            json.decode(response.body) as Map<String, dynamic>;
         final rawItems = (body['items'] as List<dynamic>?) ?? [];
         final items = rawItems
             .map((e) => Product.fromJson(e as Map<String, dynamic>))
@@ -68,8 +73,7 @@ class ProductApiService {
           pageSize: (body['page_size'] as num?)?.toInt() ?? pageSize,
         );
       } else {
-        throw ProductApiException(
-            'Lỗi máy chủ: HTTP ${response.statusCode}');
+        throw ProductApiException('Lỗi máy chủ: HTTP ${response.statusCode}');
       }
     } on ProductApiException {
       rethrow;
@@ -92,8 +96,7 @@ class ProductApiService {
       } else if (response.statusCode == 404) {
         throw const ProductApiException('Sản phẩm không tồn tại.');
       } else {
-        throw ProductApiException(
-            'Lỗi máy chủ: HTTP ${response.statusCode}');
+        throw ProductApiException('Lỗi máy chủ: HTTP ${response.statusCode}');
       }
     } on ProductApiException {
       rethrow;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/user.dart';
 import '../services/auth_state.dart';
 import '../theme/app_theme.dart';
@@ -37,7 +38,9 @@ class AccountScreen extends StatelessWidget {
                 children: [
                   CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryBlue),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppTheme.primaryBlue,
+                    ),
                   ),
                   SizedBox(height: 14),
                   Text(
@@ -131,10 +134,7 @@ class AccountScreen extends StatelessWidget {
                   ),
                   child: const Text(
                     'Đăng nhập',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -148,7 +148,10 @@ class AccountScreen extends StatelessWidget {
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.primaryBlue,
-                    side: const BorderSide(color: AppTheme.primaryBlue, width: 1.2),
+                    side: const BorderSide(
+                      color: AppTheme.primaryBlue,
+                      width: 1.2,
+                    ),
                     minimumSize: const Size.fromHeight(46),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -156,10 +159,7 @@ class AccountScreen extends StatelessWidget {
                   ),
                   child: const Text(
                     'Đăng ký tài khoản',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -239,8 +239,10 @@ class AccountScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryBlueSubtle,
                     borderRadius: BorderRadius.circular(8),
@@ -295,10 +297,12 @@ class AccountScreen extends StatelessWidget {
                   icon: Icons.check_circle_outline_rounded,
                   label: 'Trạng thái',
                   value: user.statusLabel,
-                  valueColor:
-                      user.isActive ? AppTheme.riskLow : AppTheme.riskHigh,
-                  valueBadgeBg:
-                      user.isActive ? AppTheme.riskLowBg : AppTheme.riskHighBg,
+                  valueColor: user.isActive
+                      ? AppTheme.riskLow
+                      : AppTheme.riskHigh,
+                  valueBadgeBg: user.isActive
+                      ? AppTheme.riskLowBg
+                      : AppTheme.riskHighBg,
                 ),
                 if (user.formattedCreatedAt.isNotEmpty) ...[
                   const Divider(height: 20, color: AppTheme.surfaceBorder),

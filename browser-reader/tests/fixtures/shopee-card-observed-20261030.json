@@ -1,0 +1,38 @@
+{
+  "provenance": {
+    "attachment": "cde5d475-50a9-42ba-bb3e-19aaf75b3f88",
+    "format": "Reconstructed descriptor from supplied HTML excerpts and hierarchy; original Pasted text (10).txt not present in attachment directory",
+    "structure": "OBSERVED via user handoff",
+    "text": "REDACTED",
+    "source_id": "REDACTED",
+    "extra_cases": "SYNTHETIC",
+    "field_capture_after_patch": "NOT_RUN"
+  },
+  "list": ".shopee-product-comment-list",
+  "card_attribute": "data-cmtid",
+  "card_attribute_value": "[DA_AN]",
+  "body_selector": ".meQyXP .YNedDV",
+  "body_text": "[TEXT_DA_AN]",
+  "rating_selector": ".d72He7 .rGdC5O",
+  "observed_svg_classes": [
+    "shopee-svg-icon YBGCRA icon-rating-solid",
+    "shopee-svg-icon YBGCRA icon-rating-solid",
+    "shopee-svg-icon YBGCRA icon-rating-solid",
+    "shopee-svg-icon YBGCRA icon-rating-solid",
+    "shopee-svg-icon YBGCRA icon-rating-solid"
+  ],
+  "unverified_date_selector": ".j5ucs4 .XYk98l",
+  "unverified_additional_region": ".p5tg3L",
+  "media_selector": ".rating-media-list",
+  "excluded_avatar": ".shopee-avatar",
+  "observed_branches": [
+    ".kRbrbH",
+    ".A7MThp",
+    ".d72He7",
+    ".j5ucs4",
+    ".meQyXP",
+    ".ZBCPg1",
+    ".p5tg3L",
+    ".jpKEtU"
+  ]
+}

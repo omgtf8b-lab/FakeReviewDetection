@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../theme/app_theme.dart';
 
@@ -6,11 +7,7 @@ class RiskBadge extends StatelessWidget {
   final RiskLevel riskLevel;
   final bool isSmall;
 
-  const RiskBadge({
-    super.key,
-    required this.riskLevel,
-    this.isSmall = false,
-  });
+  const RiskBadge({super.key, required this.riskLevel, this.isSmall = false});
 
   @override
   Widget build(BuildContext context) {
@@ -43,11 +40,7 @@ class RiskBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: isSmall ? 12 : 14,
-            color: riskLevel.color,
-          ),
+          Icon(icon, size: isSmall ? 12 : 14, color: riskLevel.color),
           const SizedBox(width: 4),
           Text(
             riskLevel.label,
@@ -98,7 +91,11 @@ class VerdictBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.help_outline_rounded, size: isCompact ? 12 : 13, color: const Color(0xFF64748B)),
+            Icon(
+              Icons.help_outline_rounded,
+              size: isCompact ? 12 : 13,
+              color: const Color(0xFF64748B),
+            ),
             const SizedBox(width: 4),
             Text(
               'Chưa phân tích',
@@ -125,7 +122,11 @@ class VerdictBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber_rounded, size: isCompact ? 13 : 15, color: AppTheme.riskHigh),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: isCompact ? 13 : 15,
+              color: AppTheme.riskHigh,
+            ),
             const SizedBox(width: 4),
             Text(
               'Đáng ngờ',
@@ -153,7 +154,11 @@ class VerdictBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_circle_outline_rounded, size: isCompact ? 13 : 15, color: AppTheme.riskLow),
+            Icon(
+              Icons.check_circle_outline_rounded,
+              size: isCompact ? 13 : 15,
+              color: AppTheme.riskLow,
+            ),
             const SizedBox(width: 4),
             Text(
               'Đánh giá gốc',

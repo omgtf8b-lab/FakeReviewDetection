@@ -14,10 +14,11 @@ export default function Explanation({ content, modelVersion }) {
   const weights = new Map((data?.features || []).map(f => [f.token.toLowerCase(), f.weight]));
   return <section className="card" style={{ marginTop: 20 }}>
     <h3>Vì sao mô hình đưa ra kết quả này?</h3>
-    <p>Đỏ: tăng dự đoán lớp fake. Xanh: giảm dự đoán lớp fake. Đây là giải thích cục bộ của mô hình.</p>
+    <p>Đỏ tăng, xanh giảm dự đoán lớp mục tiêu. Baseline hiện tại là OR/CG tiếng Anh, không chứng minh gian lận.</p>
     <button className="btn btn-primary" disabled={busy || !content} onClick={explain}>{busy ? 'Đang chạy LIME…' : 'Giải thích bằng LIME'}</button>
     {error && <p role="alert">{error}</p>}
     {data && <>
+      <p>{data.target_label || data.target || 'Lớp mục tiêu của model'} · {data.task || 'Tác vụ chưa khai báo'}</p>
       <p style={{ lineHeight: 2, marginTop: 20 }}>{content.split(/(\b\w+\b)/).map((word, i) => {
         const weight = weights.get(word.toLowerCase());
         return <span key={i} title={weight === undefined ? '' : `Đóng góp: ${weight.toFixed(4)}`} style={weight === undefined ? {} : { background: weight > 0 ? '#fee2e2' : '#dcfce7', color: '#172033', padding: '2px 0' }}>{word}</span>;

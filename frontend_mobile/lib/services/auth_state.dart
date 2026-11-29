@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/user.dart';
 import 'auth_api_service.dart';
 import 'token_storage_service.dart';
@@ -74,7 +75,10 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final result = await AuthApiService.login(email: email, password: password);
+      final result = await AuthApiService.login(
+        email: email,
+        password: password,
+      );
 
       // Fast check if backend user object in login payload already indicates inactive
       if (!result.user.isActive) {
@@ -89,7 +93,9 @@ class AuthState extends ChangeNotifier {
 
       // DO NOT immediately mark as authenticated.
       // First call the real current-user endpoint to verify actual active status.
-      final currentUser = await AuthApiService.getCurrentUser(result.accessToken);
+      final currentUser = await AuthApiService.getCurrentUser(
+        result.accessToken,
+      );
       if (!currentUser.isActive) {
         await TokenStorageService.clearToken();
         _token = null;
@@ -138,7 +144,8 @@ class AuthState extends ChangeNotifier {
     await TokenStorageService.clearToken();
     _token = null;
     _currentUser = null;
-    _errorMessage = reason ?? 'Tài khoản đã bị khóa hoặc phiên đăng nhập đã hết hạn.';
+    _errorMessage =
+        reason ?? 'Tài khoản đã bị khóa hoặc phiên đăng nhập đã hết hạn.';
     notifyListeners();
   }
 
@@ -149,7 +156,10 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final user = await AuthApiService.register(email: email, password: password);
+      final user = await AuthApiService.register(
+        email: email,
+        password: password,
+      );
       return user;
     } catch (e) {
       rethrow;
@@ -176,4 +186,3 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 }
-

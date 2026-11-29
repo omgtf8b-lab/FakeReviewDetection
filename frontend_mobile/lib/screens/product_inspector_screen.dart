@@ -1,13 +1,21 @@
+import '../marketplace/market_result.dart';
+import '../marketplace/market_api.dart';
+import '../marketplace/market_analysis.dart';
+import '../config/api_config.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:http/http.dart' as http;
 
 import '../services/auth_state.dart';
 import '../services/workspace_api.dart';
 import '../widgets/collector_diagnostics.dart';
+import '../widgets/review_data_quality.dart';
+import '../widgets/collection_progress.dart';
 import 'login_screen.dart';
 
 class ProductInspectorScreen extends StatefulWidget {
@@ -26,6 +34,11 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
   int _generation = 0;
   String? _error;
   bool _busy = false;
+  String _reviewFilter = 'all';
+  int _visibleReviewLimit = 50;
+  String _analysisMode = 'first_1000';
+  double _referenceThreshold = 50;
+  bool _appendBatch = false;
   bool get _pending => ['queued', 'running'].contains(_job?['status']);
   @override
   void initState() {
@@ -135,6 +148,71 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
     }
   }
 
+  Future<void> _checkLink() async {
+    final uri = Uri.tryParse(_url.text.trim());
+    final configured = Uri.parse(ApiConfig.baseUrl);
+    final local =
+        uri != null &&
+        ['http', 'https'].contains(uri.scheme) &&
+        [
+          configured.host,
+          '127.0.0.1',
+          'localhost',
+          '10.0.2.2',
+        ].contains(uri.host);
+    final match = uri == null
+        ? null
+        : RegExp(r'^/marketplace/products/([A-Za-z0-9_-]{1,100})/?$')
+              .firstMatch(uri.path);
+    if (local && match != null) {
+      await _execute(() async {
+        final catalog = await MarketApi.catalog();
+        final candidates = items(
+          catalog,
+          'products',
+        ).where((p) => p['id'] == match[1]).toList();
+        if (candidates.isEmpty) {
+          throw Exception('Sản phẩm không tồn tại hoặc đã ẩn.');
+        }
+        final p = candidates.first;
+        if (scenarioFor(p) != null) {
+          final rows = await MarketApi.allReviews('${p['id']}');
+          final result = demoAnalysis(p, rows);
+          if (result == null) throw Exception('Chưa có bình luận đã duyệt.');
+          return {
+            'id': 'demo-${p['id']}',
+            'status': 'completed',
+            'platform': 'frd_marketplace',
+            'url': uri.toString(),
+            'result': result,
+          };
+        }
+        return WorkspaceApi.request(
+          '/api/marketplace/analyses',
+          method: 'POST',
+          body: {
+            'product_id': p['id'],
+            'analysis_mode': 'all',
+            'data_kind': 'all',
+          },
+        );
+      });
+      return;
+    }
+    await _execute(
+      () => WorkspaceApi.request(
+        root,
+        method: 'POST',
+        body: {
+          'url': _url.text.trim(),
+          'limit': 20000,
+          'analysis_mode': _analysisMode,
+          'reference_threshold': _referenceThreshold,
+        },
+      ),
+    );
+  }
+
   Future<void> _files(bool video) async {
     try {
       final files = await openFiles(
@@ -179,41 +257,135 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
 
   Future<void> _importReviews() async {
     try {
-      if (_url.text.trim().isEmpty) {
-        throw Exception('Nhập link sản phẩm tương ứng trước.');
-      }
-      final file = await openFile(
+      final selected = await openFiles(
         acceptedTypeGroups: [
-          const XTypeGroup(label: 'Review JSON', extensions: ['json']),
+          const XTypeGroup(
+            label: 'Review CSV/JSON batches',
+            extensions: ['csv', 'json'],
+          ),
         ],
       );
-      if (file == null) return;
-      if (await file.length() > 2000000) {
-        throw Exception('File JSON tối đa 2 MB.');
+      if (selected.isEmpty) return;
+      if (selected.length > 100) throw Exception('Tối đa 100 file mỗi lần.');
+      int total = 0;
+      for (final file in selected) {
+        final size = await file.length();
+        total += size;
+        if (size > 16000000 || total > 16000000) {
+          throw Exception('16 MB/file, 16 MB mỗi lần nhập batch.');
+        }
       }
-      final data = jsonDecode(await file.readAsString());
-      if (data is! Map || data['reviews'] is! List) {
-        throw Exception('File cần có danh sách reviews.');
+      final base = _appendBatch
+          ? (_job?['result']?['provenance']?['snapshot_id'] ??
+                _job?['result']?['snapshot_id'])
+          : null;
+      if (_appendBatch && base == null) {
+        throw Exception('Mở kết quả có bản lưu trước khi gộp thêm batch.');
       }
-      if (mounted) {
+      if (selected.every((file) => file.name.toLowerCase().endsWith('.csv'))) {
+        if (_url.text.trim().isEmpty) {
+          throw Exception('Dán link tương ứng trước khi nhập CSV.');
+        }
+        final files = <http.MultipartFile>[];
+        for (final file in selected) {
+          files.add(
+            http.MultipartFile.fromBytes(
+              'files',
+              await file.readAsBytes(),
+              filename: file.name,
+            ),
+          );
+        }
         await _execute(
-          () => WorkspaceApi.request(
-            '$root/import',
-            method: 'POST',
-            body: {
+          () => WorkspaceApi.upload(
+            '$root/import-csv-batches',
+            files,
+            fields: {
               'url': _url.text.trim(),
-              'reviews': data['reviews'],
-              'product_name': data['product_name'] ?? '',
+              'analysis_mode': _analysisMode,
+              'reference_threshold': _referenceThreshold.toString(),
+              if (base != null) 'base_snapshot_id': base.toString(),
             },
           ),
         );
+        return;
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e.toString();
+      if (selected.any((file) => file.name.toLowerCase().endsWith('.csv'))) {
+        throw Exception('Chọn các JSON cùng lần hoặc các CSV cùng lần.');
+      }
+      final batches = <Map<String, dynamic>>[];
+      for (final file in selected) {
+        final decoded = jsonDecode(await file.readAsString());
+        final data = decoded is Map && decoded['dataset'] is Map
+            ? decoded['dataset']
+            : decoded;
+        if (data is! Map || data['reviews'] is! List) {
+          throw Exception('File cần danh sách reviews.');
+        }
+        batches.add({
+          'url': data['url'] ?? _url.text.trim(),
+          'reviews': (data['reviews'] as List)
+              .map(
+                (r) => Map.fromEntries(
+                  (r as Map).entries.where(
+                    (e) => const [
+                      'reader_batch_id',
+                      'reader_record_key',
+                      'capture_context',
+                      'id',
+                      'source_review_id',
+                      'text',
+                      'author_id',
+                      'rating',
+                      'created_at',
+                      'images',
+                      'videos',
+                      'language',
+                    ].contains(e.key),
+                  ),
+                ),
+              )
+              .toList(),
+          'data_kind': data['data_kind'] == 'synthetic'
+              ? 'synthetic'
+              : 'user_supplied_unverified',
+          'reader_version': data['collector'] == 'fake-review-reader-v1'
+              ? data['reader_version']
+              : null,
+          'reader_progress':
+              data['collector'] == 'fake-review-reader-v1' &&
+                  data['collection_progress'] is Map
+              ? {
+                  ...data['collection_progress'],
+                  'capture_log': data['capture_log'] ?? [],
+                  'capture_log_omitted': data['capture_log_omitted'] ?? 0,
+                }
+              : null,
+          'input_method': data['collector'] == 'fake-review-reader-v1'
+              ? 'browser'
+              : 'file',
+          'captured_at': data['collector'] == 'fake-review-reader-v1'
+              ? data['captured_at']
+              : null,
+          'product_name': data['product_name'] ?? '',
+          'reported_total': data['reported_total'],
         });
       }
+      _url.text = batches.first['url'];
+      await _execute(
+        () => WorkspaceApi.request(
+          '$root/import-batches',
+          method: 'POST',
+          body: {
+            'batches': batches,
+            'base_snapshot_id': base,
+            'analysis_mode': _analysisMode,
+            'reference_threshold': _referenceThreshold,
+          },
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
     }
   }
 
@@ -309,6 +481,30 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
     );
   }
 
+  Widget _sourceFallback() {
+    final link = (_job?['url'] ?? _url.text.trim()).toString();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Chưa đọc được review? Tiếp tục bằng Chrome Reader'),
+        const Text(
+          '1. Mở đúng trang sản phẩm trên Chrome, vào Đánh giá và tải thêm nội dung bạn được phép xem.\n2. Dùng Chrome Reader từ web FakeReviewDetection để xuất JSON, tối đa 200 review. Không vượt CAPTCHA.\n3. Nhập CSV/JSON bên dưới; nguồn nhập được ghi riêng với thu thập live.',
+        ),
+        SelectableText(link),
+        TextButton(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: link));
+          },
+          child: const Text('Sao chép link để mở trên Chrome'),
+        ),
+        OutlinedButton(
+          onPressed: _busy || _pending ? null : _importReviews,
+          child: const Text('Nhập CSV / JSON từ nguồn được phép'),
+        ),
+      ],
+    );
+  }
+
   Widget _result() {
     final data = _job?['result'];
     if (data is! Map) return const SizedBox.shrink();
@@ -316,7 +512,12 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
       return Column(
         children: [
           Text(data['message'] ?? 'Chưa hoàn tất phân tích.'),
+          if (data['stored_review_count'] != null)
+            Text(
+              'Đã giữ ${data['stored_review_count']} review trong database; có thể phân tích lại bản lưu.',
+            ),
           CollectorDiagnostics(data: data),
+          _sourceFallback(),
           if (data['snapshot_id'] != null)
             OutlinedButton(
               onPressed: _pending || _busy
@@ -334,6 +535,15 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
     }
     final summary = data['summary'] as Map? ?? {};
     final upload = data['source'] == 'user_upload';
+    if (!upload)
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (data['collection_message'] != null)
+            Text('${data['collection_message']}'),
+          MarketResult(result: Map<String, dynamic>.from(data)),
+        ],
+      );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -360,6 +570,9 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
             if (data['collection_message'] != null)
               Text(data['collection_message']),
             CollectorDiagnostics(data: data),
+            if (!upload) CollectionProgress(data: data),
+            if (!upload) ReviewDataQuality(data: data),
+            if (!upload && summary['observed_reviews'] == 0) _sourceFallback(),
             if (data['provenance']?['mode'] == 'snapshot')
               Text(
                 'Kết quả phân tích bản lưu được lưu lúc ${data['provenance']['captured_at']}. Lần này không lấy dữ liệu mới từ sàn.',
@@ -394,6 +607,8 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
             ),
             if ([
               'user_supplied_review_import',
+              'user_supplied_batch_import',
+              'user_supplied_csv_import',
               'user_written_review',
             ].contains(data['source']))
               const Text('Review do bạn nhập; chưa xác minh nguồn với sàn.'),
@@ -403,11 +618,11 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
                 tilePadding: EdgeInsets.zero,
                 title: Text(aspect['aspect']),
                 subtitle: Text(
-                  '${aspect['mentions']} nội dung không trùng · ${aspect['positive_mentions']} nhắc tích cực · ${aspect['negative_mentions']} nhắc tiêu cực',
+                  '${aspect['mentions']} nội dung không trùng nhắc đến chủ đề này',
                 ),
                 children: [
                   const Text(
-                    'Tổng hợp theo từ khóa, chưa xác minh trải nghiệm thật.',
+                    'Gợi ý chủ đề theo từ khóa, không phải phân tích thái độ hoặc xác minh trải nghiệm.',
                   ),
                   for (final evidence in aspect['evidence'])
                     Text(
@@ -415,7 +630,52 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
                     ),
                 ],
               ),
-            for (final review in (data['reviews'] as List? ?? []))
+            if ((data['reviews'] as List? ?? []).isNotEmpty)
+              DropdownButton<String>(
+                value: _reviewFilter,
+                items: const [
+                  DropdownMenuItem(value: 'all', child: Text('Tất cả review')),
+                  DropdownMenuItem(
+                    value: 'low_signals',
+                    child: Text('Không phát hiện dấu hiệu'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'uncertain',
+                    child: Text('Chưa đủ căn cứ'),
+                  ),
+                  DropdownMenuItem(value: 'positive', child: Text('Tích cực')),
+                  DropdownMenuItem(value: 'neutral', child: Text('Trung lập')),
+                  DropdownMenuItem(value: 'negative', child: Text('Tiêu cực')),
+                  DropdownMenuItem(
+                    value: 'signals',
+                    child: Text('Có dấu hiệu'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'missing_id',
+                    child: Text('Thiếu ID nguồn'),
+                  ),
+                ],
+                onChanged: (value) =>
+                    setState(() => _reviewFilter = value ?? 'all'),
+              ),
+            for (final review
+                in (data['reviews'] as List? ?? [])
+                    .where(
+                      (r) =>
+                          _reviewFilter == 'all' ||
+                          (_reviewFilter == 'signals'
+                              ? (r['signals'] as List? ?? []).isNotEmpty
+                              : _reviewFilter == 'missing_id'
+                              ? r['source_review_id'] == null
+                              : [
+                                  'low_signals',
+                                  'uncertain',
+                                ].contains(_reviewFilter)
+                              ? r['assessment_group'] == _reviewFilter
+                              : r['sentiment_assessment']?['label'] ==
+                                    _reviewFilter),
+                    )
+                    .take(_visibleReviewLimit))
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 title: Text('Review #${review['id']}'),
@@ -425,7 +685,33 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 children: [
+                  Text(
+                    {
+                          'low_signals': 'Không phát hiện dấu hiệu đáng ngờ',
+                          'suspected_spam': 'Có dấu hiệu đáng ngờ',
+                          'uncertain': 'Chưa đủ căn cứ',
+                        }[review['assessment_group']] ??
+                        'Chưa phân nhóm',
+                  ),
+                  Text(
+                    '${{'positive': 'Tích cực', 'neutral': 'Trung lập', 'negative': 'Tiêu cực'}[review['sentiment_assessment']?['label']] ?? 'Chưa có thông tin thái độ'} · ${review['sentiment_assessment']?['method'] == 'source_rating_not_NLP' ? 'theo sao nguồn' : 'chưa có tín hiệu sao/model hợp lệ'}',
+                  ),
+                  Text(
+                    'Ngày đánh giá: ${review['created_at'] ?? 'không được cung cấp'}',
+                  ),
+                  if (review['capture_context'] != null)
+                    Text(
+                      review['capture_context'] == 'view-0'
+                          ? 'JSON-LD nhúng, không gắn trang'
+                          : 'Mốc Reader ${review['capture_context']} (tự khai báo)',
+                    ),
                   SelectableText(review['text'] ?? ''),
+                  Text(
+                    'ID nguồn: ${review['source_review_id'] ?? 'Không được cung cấp; dùng mã nội bộ'}',
+                  ),
+                  Text(
+                    'Nguồn: ${review['collection_method'] ?? data['source']} · ${review['rating'] ?? '?'} / 5 sao',
+                  ),
                   for (final signal in review['signals'])
                     ListTile(dense: true, title: Text(signal['message'])),
                   if (review['nlp'] == null)
@@ -433,6 +719,11 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
                       'Chưa có điểm NLP cho review này; chỉ kiểm tra theo quy tắc.',
                     ),
                 ],
+              ),
+            if ((data['reviews'] as List? ?? []).length > _visibleReviewLimit)
+              TextButton(
+                onPressed: () => setState(() => _visibleReviewLimit += 50),
+                child: const Text('Xem thêm 50 bình luận'),
               ),
             for (final file in (data['files'] as List? ?? []))
               ExpansionTile(
@@ -518,6 +809,48 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
                 ),
               ),
             if (signedIn && !widget.historyOnly) ...[
+              DropdownButtonFormField<String>(
+                initialValue: _analysisMode,
+                decoration: const InputDecoration(
+                  labelText: 'Phạm vi phân tích',
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'first_1000',
+                    child: Text('Tối đa 1.000 review đủ điều kiện đầu tiên'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'all',
+                    child: Text('Toàn bộ dữ liệu thu thập được'),
+                  ),
+                ],
+                onChanged: _busy || _pending
+                    ? null
+                    : (value) =>
+                          setState(() => _analysisMode = value ?? 'first_1000'),
+              ),
+              Text(
+                'Ngưỡng tham chiếu: ${_referenceThreshold.toStringAsFixed(0)}% — chưa phải xác suất AI',
+              ),
+              Slider(
+                value: _referenceThreshold,
+                min: 0,
+                max: 100,
+                divisions: 100,
+                onChanged: _busy || _pending
+                    ? null
+                    : (value) => setState(() => _referenceThreshold = value),
+              ),
+              CheckboxListTile(
+                value: _appendBatch,
+                title: const Text('Gộp batch mới vào bản lưu đang xem'),
+                onChanged: _busy || _pending
+                    ? null
+                    : (value) => setState(() => _appendBatch = value ?? false),
+              ),
+              const Text(
+                'Dừng khi nguồn hạn chế hoặc hết thời gian. Không bù dữ liệu để đủ 1.000.',
+              ),
               TextField(
                 controller: _url,
                 keyboardType: TextInputType.url,
@@ -529,15 +862,7 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: _busy || _pending
-                    ? null
-                    : () => _execute(
-                        () => WorkspaceApi.request(
-                          root,
-                          method: 'POST',
-                          body: {'url': _url.text.trim(), 'limit': 50},
-                        ),
-                      ),
+                onPressed: _busy || _pending ? null : _checkLink,
                 icon: const Icon(Icons.link),
                 label: const Text('Kiểm tra link'),
               ),
@@ -573,6 +898,16 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(_error!, style: const TextStyle(color: Colors.red)),
+              ),
+            if (_pending &&
+                [
+                  'source_saved',
+                  'page_saved',
+                ].contains(_job?['progress']?['stage']))
+              Text(
+                _job?['progress']?['stage'] == 'page_saved'
+                    ? 'Đã lưu ${_job?['progress']?['review_count']} review qua ${_job?['progress']?['page_batches']} batch; đang thu tiếp.'
+                    : 'Dữ liệu nguồn đã lưu an toàn; đang phân tích bản lưu #${_job?['progress']?['snapshot_id']}.',
               ),
             if (_busy || _pending)
               const Padding(

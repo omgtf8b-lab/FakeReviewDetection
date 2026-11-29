@@ -1,3 +1,5 @@
+from services.review_media_display import display_review_images
+from services.seller_assessment import seller_assessment
 """Evidence-based review screening, separate from identity/product authentication."""
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -7,6 +9,12 @@ import re
 import unicodedata
 from services.marketplaces import bounded_get, CollectionError, product_identity
 from services.browser_diagnostics import public_collection
+from services.review_quality import label_only_text,tiny_image_url_hint
+from services.collection_identity import collection_identity
+from services.review_scope import DEFAULT_SAMPLE, scope_summary, usable
+from services.purchase_support import annotate,purchase_summary
+from services.product_conclusion import product_conclusion
+from services.review_metrics import metrics
 
 
 def normalize(value):
@@ -55,6 +63,9 @@ def media_evidence(reviews, inspect=False):
     for r in reviews:
         for kind in ('images','videos'):
             for url in r.get(kind,[])[:10]:references.append({'review_id':r['id'],'kind':kind,'url':url})
+    excluded=sum(ref['kind']=='images' and tiny_image_url_hint(ref['url']) for ref in references)
+    raw_references=references
+    references=[ref for ref in references if not(ref['kind']=='images' and tiny_image_url_hint(ref['url']))]
     groups=defaultdict(list)
     for ref in references:groups[(ref['kind'],ref['url'])].append(ref['review_id'])
     duplicates=[{'kind':kind,'method':'same_url','review_ids':sorted(set(ids)),'count':len(set(ids))} for (kind,url),ids in groups.items() if len(set(ids))>1]
@@ -81,10 +92,11 @@ def media_evidence(reviews, inspect=False):
         for method,groups_ in [('same_file_sha256',hashes),('same_perceptual_hash',pixels)]:
             for key,ids in groups_.items():
                 if len(set(ids))>1:duplicates.append({'kind':'images','method':method,'review_ids':sorted(set(ids)),'count':len(set(ids))})
-    return {'image_references':sum(x['kind']=='images' for x in references),'video_references':sum(x['kind']=='videos' for x in references),
+    return {'excluded_small_image_references':excluded,'eligible_image_references':sum(x['kind']=='images' for x in references),
+        'image_references':sum(x['kind']=='images' for x in raw_references),'video_references':sum(x['kind']=='videos' for x in references),
         'images_inspected':len(inspected),'inspected':inspected,'errors':errors,'duplicate_groups':duplicates,
         'video_analysis':'reference_duplicates_only','semantic_authenticity':'not_assessed',
-        'note':'Ảnh trùng hoặc video dùng cùng URL chỉ là dấu hiệu tái sử dụng. Chưa xác minh ảnh/video do AI tạo, nội dung liên quan sản phẩm hay người thật; chưa đọc khung hình/âm thanh video.'}
+        'note':'Ảnh có gợi ý kích thước ≤32px trong tên URL không dùng làm bằng chứng tái sử dụng; chưa xác minh file đó là icon. Ảnh trùng hoặc video dùng cùng URL chỉ là dấu hiệu tái sử dụng. Chưa xác minh ảnh/video do AI tạo, nội dung liên quan sản phẩm hay người thật; chưa đọc khung hình/âm thanh video.'}
 
 
 def analyze(collected, inspect_media=False):
@@ -92,9 +104,22 @@ def analyze(collected, inspect_media=False):
     # Stable IDs remove pagination duplicates; never double-count identical source records.
     seen=set();reviews=[]
     for row in collected['reviews']:
+        from services.review_identity import identify_review
+        if (not collected.get('review_identity_schema') and collected.get('source')=='public_page_structured_data'
+            and 'source_review_id' not in row):
+            row={**row,'source_review_id':None,'legacy_review_key':row.get('id')}
+        row=identify_review(row)
         key=str(row['id'])
         if key in seen:continue
         seen.add(key); reviews.append({**row,'id':key,'text':row.get('text','') or ''})
+    all_collected_rows=reviews
+    if collected.get('analysis_mode','first_1000')!='all':
+        eligible_seen=0
+        for index,row in enumerate(reviews):
+            eligible_seen+=usable(row)
+            if eligible_seen==DEFAULT_SAMPLE:
+                reviews=reviews[:index+1]
+                break
     counts=Counter(normalize(r['text']) for r in reviews if len(normalize(r['text']).split())>=3)
     media=media_evidence(reviews,inspect_media)
     reused={rid for group in media['duplicate_groups'] for rid in group['review_ids']}
@@ -102,32 +127,63 @@ def analyze(collected, inspect_media=False):
     analyzed=[];nlp_count=0
     for row in reviews:
         reasons=[];normal=normalize(row['text']);words=normal.split()
-        if row['text'].strip() and len(words)<=1:reasons.append({'code':'very_short','message':'Review chỉ có một từ hoặc ký tự; cần kiểm tra thêm.'})
-        if len(words)>=3 and counts[normal]>1:reasons.append({'code':'duplicate_text','message':f'Nội dung chuẩn hóa trùng trong {counts[normal]} review của mẫu.'})
+        fragment=label_only_text(row['text'])
+        quality_flags=[]
+        if fragment:quality_flags.append('label_only_text')
+        if any(tiny_image_url_hint(url) for url in row.get('images',[])):quality_flags.append('small_image_url_hint')
+        if not fragment and row['text'].strip() and len(words)<=1:reasons.append({'code':'very_short','message':'Review chỉ có một từ hoặc ký tự; cần kiểm tra thêm.'})
+        if not fragment and len(words)>=3 and counts[normal]>1:reasons.append({'code':'duplicate_text','message':f'Nội dung chuẩn hóa trùng trong {counts[normal]} review của mẫu.'})
         if re.search(r'(https?://|\b(zalo|telegram|whatsapp)\b)',row['text'],re.I):reasons.append({'code':'external_contact','message':'Có link hoặc kênh liên hệ ngoài; cần xem ngữ cảnh.'})
         if row['id'] in reused:reasons.append({'code':'reused_media','message':'Ảnh/video có dấu hiệu tái sử dụng trong mẫu review.'})
         if row.get('author_id') and author_counts[row['author_id']]>=3:reasons.append({'code':'repeated_author','message':'Cùng mã tác giả xuất hiện ít nhất ba lần trong mẫu; có thể là review cập nhật, cần đối chiếu.'})
         supported,language_method=english_supported(row);prediction=None
+        from services.review_model import ReviewInput, review_model
+        model_result=review_model.infer(ReviewInput(row['id'],row['text'],
+            'en' if supported and len(words)>=3 else row.get('language','unknown'),
+            {'platform':collected.get('platform')})) if len(words)>=3 and not fragment else {
+                'status':'extraction_fragment' if fragment else 'insufficient_text','review_id':row['id'],'task':'review_OR_CG',
+                'language':row.get('language','unknown'),'score_semantics':None,
+                'label':None,'score':None,'evidence':[],'model_version':None}
         if supported and len(words)>=3:
-            from ml.predictor import predictor
-            if predictor.ready:
-                prediction=predictor.predict(row['text']);nlp_count+=1
+            if model_result.get('legacy_prediction'):
+                prediction=model_result['legacy_prediction'];nlp_count+=1
                 if prediction['fake_probability']>=.8:reasons.append({'code':'english_or_cg_model','message':'Model tiếng Anh nhận thấy dấu hiệu nội dung sinh tự động; không xác minh gian lận.'})
-        analyzed.append({**row,'signals':reasons,'assessment':'needs_review' if reasons else 'no_obvious_signals' if row['text'].strip() else 'insufficient_data',
-            'nlp':prediction,'language_method':language_method,'identity':'not_verified'})
-    suspicious=sum(bool(r['signals']) for r in analyzed)
+        analyzed.append({**row,'display_images':display_review_images(row.get('images',[]),collected.get('platform')),'data_quality':{'flags':quality_flags,'text_usable':bool(row['text'].strip()) and not fragment},
+            'signals':reasons,'assessment':'insufficient_data' if fragment else 'needs_review' if reasons else 'no_obvious_signals' if row['text'].strip() else 'insufficient_data',
+            'nlp':prediction,'model_analysis':{k:v for k,v in model_result.items() if k!='legacy_prediction'},'language_method':language_method,'identity':'not_verified'})
+    analyzed=[annotate(r) for r in analyzed]
+    eligible=lambda r:r['data_quality']['text_usable'] or any(not tiny_image_url_hint(u) for u in r.get('images',[])) or bool(r.get('videos'))
+    eligible_count=sum(bool(eligible(r)) for r in analyzed)
+    suspicious=sum(bool(r['signals']) and bool(eligible(r)) for r in analyzed)
     total=len(analyzed);reported=collected.get('reported_total')
-    verdict='insufficient_data' if total<5 else 'signals_detected' if suspicious else 'no_obvious_signals'
-    return {k:v for k,v in {**collected,'identity':product_identity(collected['url']),'reviews':analyzed,'media':media,'observations':observations(reviews),
-        'summary':{'observed_reviews':total,'reviews_with_signals':suspicious,'signal_percentage':round(100*suspicious/total,2) if total else None,
+    verdict='insufficient_data' if eligible_count<5 else 'signals_detected' if suspicious else 'no_obvious_signals'
+    purchase = purchase_summary(collected,all_collected_rows,analyzed)
+    return {k:v for k,v in {**collected,'identity':collection_identity(collected),'reviews':analyzed,'media':media,'observations':observations(reviews),
+        'scope':scope_summary(collected,all_collected_rows,analyzed),
+        'seller_assessment':seller_assessment(collected),
+        'purchase_support':purchase,
+        'product_conclusion':product_conclusion(purchase, analyzed),
+        'calculation_details':metrics(collected, analyzed, purchase),
+        'summary':{'observed_reviews':len(all_collected_rows),'reviews_with_signals':suspicious,'analysis_review_count':eligible_count,'signal_percentage':round(100*suspicious/eligible_count,2) if eligible_count else None,
+            'source_review_ids':sum(r.get('source_review_id') is not None for r in all_collected_rows),
+            'missing_source_review_ids':sum(r.get('source_review_id') is None for r in all_collected_rows),
+            'metadata_coverage':{'scope':'collected_records','records':len(all_collected_rows),
+                'author_ids':sum(bool(r.get('author_id')) for r in all_collected_rows),
+                'ratings':sum(r.get('rating') is not None for r in all_collected_rows),
+                'dates':sum(bool(r.get('created_at')) for r in all_collected_rows)},
             'text_reviews':sum(bool(r['text'].strip()) for r in analyzed),
+            'analyzable_text_reviews':sum(r['data_quality']['text_usable'] for r in analyzed),
+            'label_only_fragments':sum('label_only_text' in r['data_quality']['flags'] for r in analyzed),
+            'reviews_with_quality_warnings':sum(bool(r['data_quality']['flags']) for r in analyzed),
             'reviews_with_media':sum(bool(r.get('images') or r.get('videos')) for r in analyzed),
             'rating_distribution':dict(Counter(str(r['rating']) for r in analyzed if r.get('rating') is not None)),
             'nlp_reviews':nlp_count,'reported_total':reported,'coverage':'partial' if reported and total<reported else 'unknown',
             'verdict':verdict,'product_authenticity':'not_verified','human_authorship':'not_verified'},
+        'analysis_version':'review-analysis-v1','rules_version':'review-signals-v1',
         'analyzed_at':datetime.now(timezone.utc).isoformat(),
         'limitations':['Kết quả chỉ áp dụng cho mẫu lấy được, không đại diện toàn bộ sản phẩm hoặc shop.',
             'Không xác minh hàng thật/hàng giả hoặc người thật/bot từ link và review.',
             'Tỷ lệ có dấu hiệu không phải xác suất review giả. Ít hơn 5 review được đánh dấu chưa đủ dữ liệu.',
             'Model hiện tại chỉ hỗ trợ tiếng Anh OR/CG; review tiếng Việt được kiểm tra bằng quy tắc, chưa có điểm NLP tiếng Việt.',
-            'Chưa đánh giá nội dung ngữ nghĩa/AI của ảnh và video.']}.items()}
+            'Chưa đánh giá nội dung ngữ nghĩa/AI của ảnh và video.',
+            'Nhãn đứng riêng như Design: là lỗi/thiếu dữ liệu trích xuất, không tự coi là spam; ảnh gợi ý kích thước rất nhỏ không dùng làm bằng chứng ảnh review trùng.']}.items()}

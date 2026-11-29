@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../models/review.dart';
 import '../services/product_api_service.dart';
@@ -79,18 +80,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     // 2. Refresh Reviews from GET /api/reviews/product/{id}
     try {
-      debugPrint('[ProductDetailScreen] Loading reviews from API: GET /api/reviews/product/${_product.id}');
+      debugPrint(
+        '[ProductDetailScreen] Loading reviews from API: GET /api/reviews/product/${_product.id}',
+      );
       final reviews = await ReviewApiService.getReviewsByProduct(_product.id);
-      debugPrint('[ProductDetailScreen] Received ${reviews.length} reviews for product ${_product.id}: '
-          '${reviews.map((r) => "{id: ${r.id}, userId: ${r.userId}, content: ${r.content}}").toList()}');
+      debugPrint(
+        '[ProductDetailScreen] Received ${reviews.length} reviews for product ${_product.id}: '
+        '${reviews.map((r) => "{id: ${r.id}, userId: ${r.userId}, content: ${r.content}}").toList()}',
+      );
       if (mounted) {
         final totalReviews = reviews.length;
-        final suspiciousReviews =
-            reviews.where((r) => r.prediction?.predictedLabel == 'fake').length;
+        final suspiciousReviews = reviews
+            .where((r) => r.prediction?.predictedLabel == 'fake')
+            .length;
         final double? avgRating = reviews.isEmpty
             ? null
             : reviews.map((r) => r.rating).reduce((a, b) => a + b) /
-                reviews.length;
+                  reviews.length;
 
         setState(() {
           _reviews = reviews;
@@ -120,14 +126,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     // Calculate real stats
     final totalReviews = _reviews.length;
-    final realReviews =
-        _reviews.where((r) => r.prediction?.predictedLabel == 'real').length;
-    final suspiciousReviews =
-        _reviews.where((r) => r.prediction?.predictedLabel == 'fake').length;
+    final realReviews = _reviews
+        .where((r) => r.prediction?.predictedLabel == 'real')
+        .length;
+    final suspiciousReviews = _reviews
+        .where((r) => r.prediction?.predictedLabel == 'fake')
+        .length;
     final double? averageRating = _reviews.isEmpty
         ? null
         : _reviews.map((r) => r.rating).reduce((a, b) => a + b) /
-            _reviews.length;
+              _reviews.length;
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
@@ -135,8 +143,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppTheme.textPrimary, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppTheme.textPrimary,
+            size: 20,
+          ),
           tooltip: 'Quay lại',
           onPressed: () => Navigator.pop(context),
         ),
@@ -155,8 +166,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content:
-                      Text('Đã sao chép liên kết sản phẩm "${_product.name}".'),
+                  content: Text(
+                    'Đã sao chép liên kết sản phẩm "${_product.name}".',
+                  ),
                   duration: const Duration(seconds: 2),
                 ),
               );
@@ -179,8 +191,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               if (_productError != null) ...[
                 Container(
                   margin: const EdgeInsets.only(bottom: 14),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFEF2F2),
                     borderRadius: BorderRadius.circular(12),
@@ -188,8 +202,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded,
-                          color: AppTheme.riskHigh, size: 20),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppTheme.riskHigh,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -205,13 +222,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         onPressed: () => _loadData(),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('Thử lại',
-                            style: TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w700)),
+                        child: const Text(
+                          'Thử lại',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -230,8 +253,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          color: AppTheme.riskHigh, size: 22),
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        color: AppTheme.riskHigh,
+                        size: 22,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -301,7 +327,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             right: 10,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: _product.verificationStatusBgColor,
                                 borderRadius: BorderRadius.circular(8),
@@ -313,9 +341,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     _product.verificationStatus == 'verified'
                                         ? Icons.verified_rounded
                                         : _product.verificationStatus ==
-                                                'revoked'
-                                            ? Icons.cancel_rounded
-                                            : Icons.pending_rounded,
+                                              'revoked'
+                                        ? Icons.cancel_rounded
+                                        : Icons.pending_rounded,
                                     size: 13,
                                     color: _product.verificationStatusColor,
                                   ),
@@ -379,8 +407,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.star_rounded,
-                                  size: 17, color: Color(0xFFF59E0B)),
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 17,
+                                color: Color(0xFFF59E0B),
+                              ),
                               const SizedBox(width: 3),
                               Text(
                                 averageRating.toStringAsFixed(1),
@@ -475,9 +506,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _product.description.isNotEmpty
-                          ? _product.description
-                          : 'Chưa có thông tin mô tả chi tiết cho sản phẩm này.',
+                      _product.description.isNotEmpty ? _product.description : 'Chưa có thông tin mô tả chi tiết cho sản phẩm này.',
                       style: TextStyle(
                         fontSize: 13,
                         color: _product.description.isNotEmpty
@@ -514,8 +543,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.analytics_outlined,
-                            color: AppTheme.primaryBlue, size: 20),
+                        Icon(
+                          Icons.analytics_outlined,
+                          color: AppTheme.primaryBlue,
+                          size: 20,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'Phân tích đánh giá',
@@ -537,11 +569,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 8),
+                              vertical: 12,
+                              horizontal: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF8FAFC),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                              border: Border.all(
+                                color: const Color(0xFFE2E8F0),
+                              ),
                             ),
                             child: Column(
                               children: [
@@ -573,11 +609,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 8),
+                              vertical: 12,
+                              horizontal: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: AppTheme.riskLowBg,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFBBF7D0)),
+                              border: Border.all(
+                                color: const Color(0xFFBBF7D0),
+                              ),
                             ),
                             child: Column(
                               children: [
@@ -585,9 +625,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     const Icon(
-                                        Icons.check_circle_outline_rounded,
-                                        size: 15,
-                                        color: AppTheme.riskLow),
+                                      Icons.check_circle_outline_rounded,
+                                      size: 15,
+                                      color: AppTheme.riskLow,
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
                                       '$realReviews',
@@ -619,19 +660,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 8),
+                              vertical: 12,
+                              horizontal: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: AppTheme.riskHighBg,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFFECACA)),
+                              border: Border.all(
+                                color: const Color(0xFFFECACA),
+                              ),
                             ),
                             child: Column(
                               children: [
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.warning_amber_rounded,
-                                        size: 15, color: AppTheme.riskHigh),
+                                    const Icon(
+                                      Icons.warning_amber_rounded,
+                                      size: 15,
+                                      color: AppTheme.riskHigh,
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
                                       '$suspiciousReviews',
@@ -667,8 +715,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               // 4. Section: "Đánh giá gần đây"
               const Row(
                 children: [
-                  Icon(Icons.comment_outlined,
-                      color: AppTheme.primaryBlue, size: 18),
+                  Icon(
+                    Icons.comment_outlined,
+                    color: AppTheme.primaryBlue,
+                    size: 18,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Đánh giá gần đây',
@@ -718,8 +769,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.error_outline_rounded,
-                          color: AppTheme.riskHigh, size: 30),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppTheme.riskHigh,
+                        size: 30,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         _reviewError!,
@@ -758,7 +812,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     return ReviewCard(
                       review: review,
                       onTap: () {
-                        debugPrint('[ProductDetailScreen] Tapped review card: review.id = ${review.id}, userId = ${review.userId}, content = ${review.content}');
+                        debugPrint(
+                          '[ProductDetailScreen] Tapped review card: review.id = ${review.id}, userId = ${review.userId}, content = ${review.content}',
+                        );
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -789,7 +845,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     label: const Text(
                       'Xem tất cả đánh giá',
                       style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w700),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),

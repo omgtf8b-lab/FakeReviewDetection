@@ -3,9 +3,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import models
 import extended_models
+import marketplace_models
 from routers import workspace
 from routers import integrations
-from routers import product_links
+from routers import product_links, marketplace, marketplace_catalog
 from config import settings
 from database import Base, engine
 from routers import auth, users, products, reviews, predictions, statistics, admin, product_verification
@@ -90,3 +91,5 @@ app.include_router(product_verification.page_router)
 app.include_router(workspace.router)
 app.include_router(integrations.router)
 app.include_router(product_links.router)
+app.include_router(marketplace.router)
+app.include_router(marketplace_catalog.router)

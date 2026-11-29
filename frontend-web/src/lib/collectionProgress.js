@@ -1,0 +1,6 @@
+export function collectionProgress(result){
+ const merged=result?.collection_progress,reader=merged?.last_reader_progress||result?.reader_progress;
+ const http=result?.http_page_log;const ingestion=result?.ingestion;
+ return merged||reader||http?.length||ingestion?{merged,reader,ingestion,http:http||[],usable:result?.scope?.valid_records??result?.summary?.analysis_review_count??null}:null;
+}
+export const collectionStopLabel = code => ({user_stopped:'Người dùng đã dừng batch; dữ liệu được giữ',continue:'Đã đọc, tiếp tục trang tiếp theo',target_reached:'Đạt mục tiêu đã cấu hình',source_exhausted:'Nguồn báo hết trang hiện có',repeated_source_ids:'Nguồn trả lại các ID đã thấy',access_restricted:'Nguồn giới hạn truy cập; giữ phần đã thu',time_budget:'Hết ngân sách thời gian; giữ phần đã thu',batch_limit:'Đạt giới hạn batch; xuất JSON và đọc tiếp trong batch mới',no_new_records:'Chưa nhận diện được bản mới; đối chiếu mốc trang/nhóm và phương pháp đọc',waiting_for_user_navigation:'Chờ chuyển trang hoặc tải thêm hợp lệ',import_completed:'Đã nhập và cộng dồn dữ liệu',network_error:'Không kết nối được trang tiếp theo; giữ phần đã thu'}[code]||'Chưa ghi nhận lý do dừng');

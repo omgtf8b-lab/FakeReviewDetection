@@ -36,6 +36,8 @@ void main() {
             jsonDecode(request.body)['url'],
             'https://shopee.vn/product/123/456',
           );
+          expect(jsonDecode(request.body)['analysis_mode'], 'first_1000');
+          expect(jsonDecode(request.body)['limit'], 20000);
           result = {'id': 7, 'status': 'queued', 'platform': 'shopee'};
         } else if (request.url.path.endsWith('/7')) {
           result = {
@@ -75,10 +77,16 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(posted, isTrue);
-      expect(find.text('Chưa đủ cơ sở kết luận'), findsOneWidget);
-      expect(find.textContaining('chưa có số liệu'), findsOneWidget);
       expect(find.text('Tải ảnh'), findsOneWidget);
       expect(find.text('Tải video'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Chưa đủ cơ sở để khuyên mua'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa đủ cơ sở để khuyên mua'), findsOneWidget);
+      expect(find.text('Sàn chưa cung cấp review.'), findsOneWidget);
       expect(find.textContaining('0%'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },

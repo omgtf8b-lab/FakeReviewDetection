@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../services/product_api_service.dart';
 import '../theme/app_theme.dart';
@@ -58,12 +60,13 @@ class _SearchScreenState extends State<SearchScreen> {
         if ((search == null || search.isEmpty) &&
             (category == null || category == 'Tất cả') &&
             _categories.length <= 1) {
-          final cats = result.items
-              .map((p) => p.category)
-              .where((c) => c.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort();
+          final cats =
+              result.items
+                  .map((p) => p.category)
+                  .where((c) => c.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
           _categories = ['Tất cả', ...cats];
         }
       });
@@ -166,15 +169,21 @@ class _SearchScreenState extends State<SearchScreen> {
                           label: Text(cat),
                           labelStyle: TextStyle(
                             fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? Colors.white : AppTheme.textSecondary,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? Colors.white
+                                : AppTheme.textSecondary,
                           ),
                           backgroundColor: AppTheme.scaffoldBackground,
                           selectedColor: AppTheme.primaryBlue,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                             side: BorderSide(
-                              color: isSelected ? AppTheme.primaryBlue : AppTheme.surfaceBorder,
+                              color: isSelected
+                                  ? AppTheme.primaryBlue
+                                  : AppTheme.surfaceBorder,
                             ),
                           ),
                           onSelected: (val) => _onCategorySelected(cat),
@@ -206,7 +215,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                   ),
-                  if (_searchQuery.isNotEmpty || _selectedCategory != 'Tất cả') ...[
+                  if (_searchQuery.isNotEmpty ||
+                      _selectedCategory != 'Tất cả') ...[
                     const SizedBox(width: 8),
                     InkWell(
                       onTap: () {
@@ -262,7 +272,11 @@ class _SearchScreenState extends State<SearchScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 48, color: AppTheme.textMuted),
+              const Icon(
+                Icons.wifi_off_rounded,
+                size: 48,
+                color: AppTheme.textMuted,
+              ),
               const SizedBox(height: 14),
               Text(
                 _errorMessage!,
@@ -284,7 +298,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ],
@@ -306,12 +322,20 @@ class _SearchScreenState extends State<SearchScreen> {
                   color: AppTheme.primaryBlueSubtle,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.search_off_rounded, size: 40, color: AppTheme.primaryBlueLight),
+                child: const Icon(
+                  Icons.search_off_rounded,
+                  size: 40,
+                  color: AppTheme.primaryBlueLight,
+                ),
               ),
               const SizedBox(height: 14),
               const Text(
                 'Không tìm thấy sản phẩm nào',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary,
+                ),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -333,7 +357,9 @@ class _SearchScreenState extends State<SearchScreen> {
         return ProductCard(
           product: product,
           onTap: () {
-            debugPrint('[SearchScreen] Tapped product: id = ${product.id}, name = ${product.name}');
+            debugPrint(
+              '[SearchScreen] Tapped product: id = ${product.id}, name = ${product.name}',
+            );
             Navigator.push(
               context,
               MaterialPageRoute(

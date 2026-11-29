@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../config/api_config.dart';
 import '../models/user.dart';
 
@@ -56,20 +58,24 @@ class AuthApiService {
       final response = await _client
           .post(
             uri,
-            headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-            body: jsonEncode({
-              'email': email.trim(),
-              'password': password,
-            }),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({'email': email.trim(), 'password': password}),
           )
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> body =
-            json.decode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        final Map<String, dynamic> body = json.decode(
+          utf8.decode(response.bodyBytes),
+        ) as Map<String, dynamic>;
         return LoginResult.fromJson(body);
       } else {
-        final errorMsg = _extractErrorMessage(response, defaultMsg: 'Đăng nhập không thành công.');
+        final errorMsg = _extractErrorMessage(
+          response,
+          defaultMsg: 'Đăng nhập không thành công.',
+        );
         throw AuthApiException(errorMsg, statusCode: response.statusCode);
       }
     } on AuthApiException {
@@ -88,20 +94,24 @@ class AuthApiService {
       final response = await _client
           .post(
             uri,
-            headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-            body: jsonEncode({
-              'email': email.trim(),
-              'password': password,
-            }),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({'email': email.trim(), 'password': password}),
           )
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final Map<String, dynamic> body =
-            json.decode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        final Map<String, dynamic> body = json.decode(
+          utf8.decode(response.bodyBytes),
+        ) as Map<String, dynamic>;
         return User.fromJson(body);
       } else {
-        final errorMsg = _extractErrorMessage(response, defaultMsg: 'Đăng ký không thành công.');
+        final errorMsg = _extractErrorMessage(
+          response,
+          defaultMsg: 'Đăng ký không thành công.',
+        );
         throw AuthApiException(errorMsg, statusCode: response.statusCode);
       }
     } on AuthApiException {
@@ -115,15 +125,13 @@ class AuthApiService {
     final uri = Uri.parse('${ApiConfig.baseUrl}/api/auth/me');
     try {
       final response = await _client
-          .get(
-            uri,
-            headers: authHeaders(token),
-          )
+          .get(uri, headers: authHeaders(token))
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> body =
-            json.decode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        final Map<String, dynamic> body = json.decode(
+          utf8.decode(response.bodyBytes),
+        ) as Map<String, dynamic>;
         return User.fromJson(body);
       } else if (response.statusCode == 401 || response.statusCode == 403) {
         final errorMsg = _extractErrorMessage(
@@ -132,12 +140,12 @@ class AuthApiService {
               ? 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.'
               : 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ.',
         );
-        throw AuthApiException(
-          errorMsg,
-          statusCode: response.statusCode,
-        );
+        throw AuthApiException(errorMsg, statusCode: response.statusCode);
       } else {
-        final errorMsg = _extractErrorMessage(response, defaultMsg: 'Không thể tải thông tin tài khoản.');
+        final errorMsg = _extractErrorMessage(
+          response,
+          defaultMsg: 'Không thể tải thông tin tài khoản.',
+        );
         throw AuthApiException(errorMsg, statusCode: response.statusCode);
       }
     } on AuthApiException {
@@ -147,7 +155,10 @@ class AuthApiService {
     }
   }
 
-  static String _extractErrorMessage(http.Response response, {required String defaultMsg}) {
+  static String _extractErrorMessage(
+    http.Response response, {
+    required String defaultMsg,
+  }) {
     try {
       final Map<String, dynamic> body =
           json.decode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
@@ -156,7 +167,9 @@ class AuthApiService {
       if (detail is String && detail.trim().isNotEmpty) {
         final lower = detail.toLowerCase();
         if (response.statusCode == 401 || response.statusCode == 403) {
-          if (lower.contains('khóa') || lower.contains('inactive') || lower.contains('disabled')) {
+          if (lower.contains('khóa') ||
+              lower.contains('inactive') ||
+              lower.contains('disabled')) {
             return 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
           }
           if (response.statusCode == 403) {
@@ -165,7 +178,9 @@ class AuthApiService {
           return 'Email hoặc mật khẩu không đúng.';
         }
         if (response.statusCode == 400 &&
-            (lower.contains('email') || lower.contains('đã được đăng ký') || lower.contains('already exists'))) {
+            (lower.contains('email') ||
+                lower.contains('đã được đăng ký') ||
+                lower.contains('already exists'))) {
           return 'Email này đã được sử dụng.';
         }
         return detail;

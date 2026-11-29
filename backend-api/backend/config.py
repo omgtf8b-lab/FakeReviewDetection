@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     secret_key: str = "change-me"
     access_token_expire_minutes: int = 60
     database_url: str = "sqlite:///./fake_review.db"
-    cors_origins: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080"
+    cors_origins: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:5176,http://127.0.0.1:5176,http://localhost:5177,http://127.0.0.1:5177,http://localhost:8080,http://127.0.0.1:8080"
     model_path: str = "ml/models/fake_review_model.joblib"
     model_name: str = "tfidf_svm_calibrated"
     model_version: str = "1.0.0"

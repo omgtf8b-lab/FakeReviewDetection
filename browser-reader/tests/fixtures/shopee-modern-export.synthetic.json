@@ -1,0 +1,143 @@
+{
+  "reader_context": {
+    "hostname": "shopee.vn",
+    "ready_state": "complete",
+    "top_frame": null
+  },
+  "reader_content_method": "visible_dom",
+  "reader_version": "1.1.6",
+  "reader_counts": {
+    "visible_candidates": 2,
+    "content_nodes": 2,
+    "empty_nodes": 0,
+    "ambiguous_bodies": 0,
+    "selector_counts": [
+      {
+        "selector": ".shopee-product-comment-list > [data-cmtid]",
+        "matched": 2,
+        "visible": 2
+      },
+      {
+        "selector": ".shopee-product-rating",
+        "matched": 0,
+        "visible": 0
+      },
+      {
+        "selector": "[data-testid=\"review-item\"]",
+        "matched": 0,
+        "visible": 0
+      }
+    ],
+    "shopee_lists": 1,
+    "shopee_direct_children": 2
+  },
+  "reader_metadata": {
+    "source_ids": 2,
+    "ratings": 2,
+    "dates": 0,
+    "author_ids": 0
+  },
+  "collector": "fake-review-reader-v1",
+  "truncated": false,
+  "url": "https://shopee.vn/product/1556630007/51200696506",
+  "platform": "shopee",
+  "product_name": "SYNTHETIC product",
+  "captured_at": "2026-10-30T00:00:00Z",
+  "reviews": [
+    {
+      "id": "10001",
+      "text": "SYNTHETIC A",
+      "author_id": null,
+      "created_at": null,
+      "rating": 5,
+      "images": [],
+      "videos": [],
+      "language": "unknown",
+      "source_review_id": "10001",
+      "reader_record_key": "record-1",
+      "capture_context": "view-1",
+      "reader_batch_id": "181da19b-4818-40c4-a2de-d09b6d7a0cb3"
+    },
+    {
+      "id": "10002",
+      "text": "SYNTHETIC B",
+      "author_id": null,
+      "created_at": null,
+      "rating": 5,
+      "images": [],
+      "videos": [],
+      "language": "unknown",
+      "source_review_id": "10002",
+      "reader_record_key": "record-2",
+      "capture_context": "view-2",
+      "reader_batch_id": "181da19b-4818-40c4-a2de-d09b6d7a0cb3"
+    }
+  ],
+  "note": "SYNTHETIC parser contract fixture; NOT marketplace capture",
+  "reader_batch_id": "181da19b-4818-40c4-a2de-d09b6d7a0cb3",
+  "current_capture_context": "view-2",
+  "capture_batches": 3,
+  "first_captured_at": "2026-10-29T17:14:00.757Z",
+  "capture_log": [
+    {
+      "capture_no": 1,
+      "context": "view-1",
+      "captured_at": "2026-10-29T17:14:00.757Z",
+      "read_method": "visible_dom",
+      "visible_reviews": 1,
+      "added": 1,
+      "duplicate_source_ids": 0,
+      "same_view_matches": 0,
+      "stored_in_batch": 1,
+      "unsaved_due_to_limit": 0,
+      "stop_reason": "waiting_for_user_navigation"
+    },
+    {
+      "capture_no": 2,
+      "context": "view-1",
+      "captured_at": "2026-10-29T17:14:00.757Z",
+      "read_method": "visible_dom",
+      "visible_reviews": 1,
+      "added": 0,
+      "duplicate_source_ids": 1,
+      "same_view_matches": 0,
+      "stored_in_batch": 1,
+      "unsaved_due_to_limit": 0,
+      "stop_reason": "no_new_records"
+    },
+    {
+      "capture_no": 3,
+      "context": "view-2",
+      "captured_at": "2026-10-29T17:14:00.759Z",
+      "read_method": "visible_dom",
+      "visible_reviews": 2,
+      "added": 1,
+      "duplicate_source_ids": 1,
+      "same_view_matches": 0,
+      "stored_in_batch": 2,
+      "unsaved_due_to_limit": 0,
+      "stop_reason": "waiting_for_user_navigation"
+    }
+  ],
+  "capture_log_omitted": 0,
+  "collection_progress": {
+    "captures": 3,
+    "declared_views": 2,
+    "unprocessed_visible_candidates": 0,
+    "latest_read_method": "visible_dom",
+    "latest_visible_reviews": 2,
+    "latest_visible_candidates": 2,
+    "latest_new_reviews": 1,
+    "latest_duplicate_source_ids": 1,
+    "latest_same_view_matches": 0,
+    "stored_in_batch": 2,
+    "usable_for_rules": 2,
+    "rating_records": 2,
+    "unsaved_due_to_limit": 0,
+    "stop_reason": "waiting_for_user_navigation"
+  },
+  "missing_source_ids": 0,
+  "merge_policy": "source_ids_global; missing_ids_max_multiplicity_per_user_declared_view; local_record_keys_are_not_source_ids",
+  "merge_warning": null,
+  "data_kind": "synthetic"
+}

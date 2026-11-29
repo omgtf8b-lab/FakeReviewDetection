@@ -6,7 +6,7 @@
 // During development Vite forwards API calls from the current web origin.
 // This also works when Vite selects another free port.
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim()
-  || (import.meta.env.DEV ? '' : 'http://127.0.0.1:8001');
+  || '';
 
 // Role mappings
 export const ROLE_LABELS = {
@@ -144,7 +144,7 @@ async function request(endpoint, options = {}) {
   }
 
   // Handle 401 Unauthorized cleanly
-  if (response.status === 401) {
+  if (response.status === 401 && !['/api/auth/login', '/api/login'].includes(new URL(url, window.location.origin).pathname)) {
     clearAuthSession();
     // Only redirect if not already on /login or /register
     if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
@@ -364,8 +364,3 @@ export const userApi = {
 };
 
 export default api;
-
-
-
-
-

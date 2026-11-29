@@ -12,6 +12,8 @@ PLATFORMS = {
     'tiktok_shop': ('tiktok.com', 'tiktokshop.com'),
     'lazada': ('lazada.vn',),
 }
+LAZADA_HTTP_BUDGET_SECONDS = 180
+
 MEDIA_HOSTS = ('shopee.vn', 'susercontent.com', 'shopeemobile.com', 'lazada.vn', 'slatic.net',
                'alicdn.com', 'lazcdn.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'ibytedtos.com', 'byteoversea.com')
 
@@ -173,10 +175,10 @@ def parse_page(html, limit=50):
                 rating=item.get('reviewRating',{})
                 try: stars=float(rating.get('ratingValue')) if isinstance(rating,dict) else None
                 except (ValueError,TypeError): stars=None
-                key=text(item.get('@id')) or (author+'|'+body+'|'+text(item.get('datePublished')))
-                if key in ids: continue
-                ids.add(key)
-                reviews.append({'id':str(len(reviews)+1),'text':body,'author_id':author_id or None,
+                source_id=text(item.get('@id') or item.get('identifier')) or None
+                if source_id is not None and source_id in ids:continue
+                if source_id is not None:ids.add(source_id)
+                reviews.append({'id':source_id,'source_review_id':source_id,'text':body,'author_id':author_id or None,
                     'rating':stars if stars is not None and 1<=stars<=5 else None,'created_at':text(item.get('datePublished')) or None,
                     'images':media_urls(item.get('image',[])),'videos':media_urls(item.get('video',[])), 'language':'unknown'})
     return product,reviews,reported_total
@@ -195,25 +197,37 @@ def shopee_reviews(url, limit):
     identity=product_identity(url)
     if not identity['product_id']:return [],None
     from urllib.parse import urlencode
-    result=[];total=None
+    result=[];total=None;seen_ids=set()
+    import time
+    deadline=time.monotonic()+75
     for offset in range(0,limit,50):
+        if time.monotonic()>=deadline:break
+        if offset:time.sleep(1)
         endpoint='https://shopee.vn/api/v2/item/get_ratings?'+urlencode({'itemid':identity['product_id'],'shopid':identity['shop_id'],'limit':min(50,limit-offset),'offset':offset,'filter':0,'type':0})
-        _,body,kind=bounded_get(endpoint,expected_platform='shopee')
-        try:payload=json.loads(body)
-        except ValueError:raise CollectionError('access_restricted','Shopee không trả dữ liệu review công khai đọc được.')
-        if payload.get('error') not in (None,0):raise CollectionError('access_restricted','Shopee chưa cho phép lấy review từ lần truy cập này.')
+        try:
+            _,body,kind=bounded_get(endpoint,expected_platform='shopee')
+            try:payload=json.loads(body)
+            except ValueError:raise CollectionError('access_restricted','Shopee không trả dữ liệu review công khai đọc được.')
+            if payload.get('error') not in (None,0):raise CollectionError('access_restricted','Shopee chưa cho phép lấy review từ lần truy cập này.')
+        except (CollectionError,httpx.HTTPError):
+            if result:break
+            raise
         data=payload.get('data') or {};rows=data.get('ratings') or []
         if not isinstance(rows,list):break
         total=(data.get('item_rating_summary') or {}).get('rating_total',total)
+        before=len(result)
         for row in rows:
             if not isinstance(row,dict):continue
             images=[('https://down-vn.img.susercontent.com/file/'+x if '://' not in x else x) for x in row.get('images',[])[:10] if isinstance(x,str)]
             videos=[]
             for video in row.get('videos',[])[:3]:
                 if isinstance(video,dict):videos.extend(media_urls(video.get('url',[])))
-            result.append({'id':str(row.get('cmtid',len(result)+1)),'text':text(row.get('comment')),'rating':row.get('rating_star'),
+            source_id=str(row['cmtid']) if row.get('cmtid') is not None else None
+            if source_id is not None and source_id in seen_ids:continue
+            if source_id is not None:seen_ids.add(source_id)
+            result.append({'id':source_id,'source_review_id':source_id,'text':text(row.get('comment')),'rating':row.get('rating_star'),
                 'author_id':str(row['userid']) if row.get('userid') else None,'created_at':row.get('ctime'), 'images':images,'videos':videos,'language':'unknown'})
-        if len(rows)<min(50,limit-offset):break
+        if len(result)==before or len(rows)<min(50,limit-offset):break
     return result,total
 
 
@@ -229,10 +243,10 @@ def parse_lazada_review_page(payload, limit=50):
     if not isinstance(item,dict):item={}
     product={'name':text(item.get('itemTitle')),'images':media_urls(item.get('itemPic',[]))}
     for row in model['items']:
-        if not isinstance(row,dict) or not row.get('reviewRateId'):continue
-        key=str(row['reviewRateId'])
-        if key in seen:continue
-        seen.add(key)
+        if not isinstance(row,dict):continue
+        key=str(row['reviewRateId']) if row.get('reviewRateId') is not None else None
+        if key is not None and key in seen:continue
+        if key is not None:seen.add(key)
         images=media_urls(row.get('images') or []);videos=[]
         media_list=row.get('mediaList') or []
         for media in media_list[:15] if isinstance(media_list,list) else []:
@@ -243,7 +257,7 @@ def parse_lazada_review_page(payload, limit=50):
         except (TypeError,ValueError):rating=None
         content=text(row.get('reviewContent'))
         if not content and not images and not videos:continue
-        reviews.append({'id':key,'text':content,'rating':rating if rating is not None and 1<=rating<=5 else None,
+        reviews.append({'id':key,'source_review_id':key,'text':content,'rating':rating if rating is not None and 1<=rating<=5 else None,
             'author_id':str(row['buyerId']) if row.get('buyerId') and not row.get('isAnonymous') else None,
             'created_at':text(row.get('reviewTime')) or None,'images':list(dict.fromkeys(images))[:10],
             'videos':list(dict.fromkeys(videos))[:3],'language':'unknown'})
@@ -255,14 +269,20 @@ def parse_lazada_review_page(payload, limit=50):
     return product,reviews,total,total_pages,len(model['items'])
 
 
-def lazada_reviews(url, limit):
-    """Read at most three public PDP review pages. Stop on any restriction."""
+def lazada_reviews(url, limit, progress=None,on_batch=None):
+    """Read permitted public pages within a time budget; stop on restriction or source end."""
     from urllib.parse import urlencode
     import time
     identity=product_identity(url)
     if not identity['product_id']:return [],None,{},0,None
     result=[];seen=set();total=None;product={};pages=0;warning=None
-    for page in range(1,4):
+    deadline=time.monotonic()+LAZADA_HTTP_BUDGET_SECONDS
+    page=1
+    while len(result)<limit and page<=2000:
+        if time.monotonic()>=deadline:
+            warning='Đã đạt thời gian thu thập của một lượt; chỉ giữ review thực đã đọc.'
+            if progress is not None:progress.append({'stop_reason':'time_budget','retained':len(result)})
+            break
         if page>1:time.sleep(1)
         endpoint='https://my.lazada.vn/pdp/review/getReviewList?'+urlencode({
             'itemId':identity['product_id'],'pageSize':10,'filter':0,'sort':0,'pageNo':page})
@@ -270,31 +290,45 @@ def lazada_reviews(url, limit):
             _,body,_=bounded_get(endpoint,expected_platform='lazada')
             try:payload=json.loads(body)
             except ValueError:raise CollectionError('access_restricted','Lazada trả trang xác minh thay vì danh sách review.')
-            product,rows,total,total_pages,count=parse_lazada_review_page(payload,limit-len(result))
+            product,rows,total,total_pages,count=parse_lazada_review_page(payload,20000)
         except (CollectionError,httpx.HTTPError) as exc:
             if not result:raise
             warning=getattr(exc,'message','Nguồn không trả trang review tiếp theo trong thời gian cho phép.')
+            if progress is not None:progress.append({'stop_reason':getattr(exc,'code','network_error'),'retained':len(result)})
             break
-        pages+=1;before=len(seen)
+        pages+=1;before=len(seen);before_records=len(result);source_duplicates=0
         for row in rows:
-            if row['id'] not in seen:
-                seen.add(row['id']);result.append(row)
+            if row['id'] is None or row['id'] not in seen:
+                if row['id'] is not None:seen.add(row['id'])
+                result.append(row)
+            else:source_duplicates+=1
             if len(result)>=limit:break
-        if len(result)>=limit or not count or (total_pages is not None and page>=total_pages):break
-        # A page containing rating-only records may be followed by text reviews.
-        if rows and len(seen)==before:break
+        reason='target_reached' if len(result)>=limit else 'source_exhausted' if not count or (total_pages is not None and page>=total_pages) else 'repeated_source_ids' if rows and all(r['id'] is not None for r in rows) and len(seen)==before else 'continue'
+        if progress is not None:progress.append({'page_requested':page,'response_items':count,'readable_reviews':len(rows),
+            'new_reviews':len(result)-before_records,'source_duplicates':source_duplicates,
+            'missing_source_ids':sum(r['id'] is None for r in rows),'cumulative_reviews':len(result),'stop_reason':reason})
+        if on_batch and len(result)>before_records:
+            on_batch({'platform':'lazada','url':url,'product':product,'reviews':result[before_records:],
+                'reported_total':total,'source':'lazada_public_reviews_endpoint','collection_status':'reviews_collected',
+                'collection_message':'Đã đọc trang review công khai; chưa hoàn tất lượt thu thập.',
+                'collection_page':page,'limit':limit})
+        if reason!='continue':break
+        page+=1
     return result,total,product,pages,warning
 
 
-def collect(url, limit=50):
+def collect(url, limit=1000,on_batch=None):
     platform,canonical=identify_url(url)
     try:
         if platform=='lazada' and product_identity(canonical)['product_id']:
-            reviews,total,product,pages,warning=lazada_reviews(canonical,limit)
+            page_log=[]
+            reviews,total,product,pages,warning=lazada_reviews(canonical,limit,progress=page_log,on_batch=on_batch)
             return {'platform':platform,'url':canonical,'product':product,'reviews':reviews,'reported_total':total,
                 'source':'lazada_public_reviews_endpoint','collection_status':'reviews_collected' if reviews else 'no_accessible_reviews',
-                'collection_message':('Đã lấy mẫu review công khai từ Lazada; tối đa 3 trang, bỏ bản ghi chỉ có số sao. Không đảm bảo toàn bộ review.' if reviews else 'Nguồn trả dữ liệu nhưng chưa có nội dung review đọc được.')+(' Trang tiếp theo chưa đọc được: '+warning if warning else ''),
-                'limit':limit,'pages_checked':pages,'collection_warning':warning}
+                'collection_message':('Đã lấy mẫu review công khai từ Lazada; trong giới hạn thời gian của một lượt, bỏ bản ghi chỉ có số sao. Không đảm bảo toàn bộ review.' if reviews else 'Nguồn trả dữ liệu nhưng chưa có nội dung review đọc được.')+(' Trang tiếp theo chưa đọc được: '+warning if warning else ''),
+                'limit':limit,'pages_checked':pages,'collection_warning':warning,'http_page_log':page_log,
+                'collection_stop_reason':page_log[-1]['stop_reason'] if page_log else 'no_source_reviews',
+                'collection_time_budget_seconds':LAZADA_HTTP_BUDGET_SECONDS}
         final,content,kind=bounded_get(canonical,expected_platform=platform)
         if 'html' not in kind and 'json' not in kind:
             raise CollectionError('unsupported_response','Sàn không trả trang sản phẩm có thể đọc.')

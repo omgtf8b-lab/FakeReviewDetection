@@ -5,7 +5,9 @@ class AppTheme {
   static const Color primaryBlue = Color(0xFF1E40AF); // Deep Royal Blue
   static const Color primaryBlueDark = Color(0xFF1E3A8A);
   static const Color primaryBlueLight = Color(0xFF3B82F6);
-  static const Color primaryBlueSubtle = Color(0xFFEFF6FF); // Very light blue tint
+  static const Color primaryBlueSubtle = Color(
+    0xFFEFF6FF,
+  ); // Very light blue tint
   static const Color accentCyan = Color(0xFF0EA5E9);
 
   // Background and surface colors
@@ -68,10 +70,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -82,16 +81,16 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: const TextStyle(color: textMuted, fontSize: 14),
         prefixIconColor: primaryBlueLight,
         suffixIconColor: textSecondary,

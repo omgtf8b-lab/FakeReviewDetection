@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../models/review.dart';
 import '../services/auth_state.dart';
@@ -30,8 +31,11 @@ class ReviewDetailScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppTheme.textPrimary, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppTheme.textPrimary,
+            size: 20,
+          ),
           tooltip: 'Quay lại',
           onPressed: () => Navigator.pop(context),
         ),
@@ -50,7 +54,10 @@ class ReviewDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LimeExplanation(content: review.content, modelVersion: review.prediction?.modelVersion),
+            LimeExplanation(
+              content: review.content,
+              modelVersion: review.prediction?.modelVersion,
+            ),
             // Product Reference Context Card
             Container(
               padding: const EdgeInsets.all(12),
@@ -67,8 +74,11 @@ class ReviewDetailScreen extends StatelessWidget {
                       color: AppTheme.primaryBlueSubtle,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(product.icon,
-                        size: 22, color: AppTheme.primaryBlue),
+                    child: Icon(
+                      product.icon,
+                      size: 22,
+                      color: AppTheme.primaryBlue,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -78,9 +88,10 @@ class ReviewDetailScreen extends StatelessWidget {
                         const Text(
                           'Sản phẩm được đánh giá',
                           style: TextStyle(
-                              fontSize: 10.5,
-                              color: AppTheme.textMuted,
-                              fontWeight: FontWeight.w600),
+                            fontSize: 10.5,
+                            color: AppTheme.textMuted,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         Text(
                           product.name,
@@ -120,8 +131,8 @@ class ReviewDetailScreen extends StatelessWidget {
                   color: !isAnalyzed
                       ? const Color(0xFFCBD5E1)
                       : (isFake
-                          ? const Color(0xFFFCA5A5)
-                          : const Color(0xFF86EFAC)),
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFF86EFAC)),
                   width: 1.5,
                 ),
               ),
@@ -143,18 +154,25 @@ class ReviewDetailScreen extends StatelessWidget {
                       if (prediction != null && prediction.isFallback)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFFBEB),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                                color: const Color(0xFFFDE68A), width: 1),
+                              color: const Color(0xFFFDE68A),
+                              width: 1,
+                            ),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.science_outlined,
-                                  size: 13, color: Color(0xFFD97706)),
+                              Icon(
+                                Icons.science_outlined,
+                                size: 13,
+                                color: Color(0xFFD97706),
+                              ),
                               SizedBox(width: 3),
                               Text(
                                 'Thử nghiệm',
@@ -182,16 +200,16 @@ class ReviewDetailScreen extends StatelessWidget {
                             color: !isAnalyzed
                                 ? const Color(0xFFCBD5E1)
                                 : (isFake
-                                    ? const Color(0xFFFCA5A5)
-                                    : const Color(0xFF86EFAC)),
+                                      ? const Color(0xFFFCA5A5)
+                                      : const Color(0xFF86EFAC)),
                           ),
                         ),
                         child: Icon(
                           !isAnalyzed
                               ? Icons.help_outline_rounded
                               : (isFake
-                                  ? Icons.warning_amber_rounded
-                                  : Icons.verified_rounded),
+                                    ? Icons.warning_amber_rounded
+                                    : Icons.verified_rounded),
                           size: 26,
                           color: !isAnalyzed
                               ? AppTheme.textSecondary
@@ -211,27 +229,29 @@ class ReviewDetailScreen extends StatelessWidget {
                                 color: !isAnalyzed
                                     ? AppTheme.textPrimary
                                     : (isFake
-                                        ? AppTheme.riskHigh
-                                        : AppTheme.riskLow),
+                                          ? AppTheme.riskHigh
+                                          : AppTheme.riskLow),
                               ),
                             ),
                             const SizedBox(height: 2),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: !isAnalyzed
                                     ? const Color(0xFFF1F5F9)
                                     : (isFake
-                                        ? AppTheme.riskHighBg
-                                        : AppTheme.riskLowBg),
+                                          ? AppTheme.riskHighBg
+                                          : AppTheme.riskLowBg),
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
                                   color: !isAnalyzed
                                       ? const Color(0xFFCBD5E1)
                                       : (isFake
-                                          ? const Color(0xFFFECACA)
-                                          : const Color(0xFFBBF7D0)),
+                                            ? const Color(0xFFFECACA)
+                                            : const Color(0xFFBBF7D0)),
                                 ),
                               ),
                               child: Text(
@@ -242,14 +262,15 @@ class ReviewDetailScreen extends StatelessWidget {
                                   color: !isAnalyzed
                                       ? AppTheme.textSecondary
                                       : (isFake
-                                          ? AppTheme.riskHigh
-                                          : AppTheme.riskLow),
+                                            ? AppTheme.riskHigh
+                                            : AppTheme.riskLow),
                                 ),
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              review.moderationLabel == null && prediction?.explanation != null &&
+                              review.moderationLabel == null &&
+                                      prediction?.explanation != null &&
                                       prediction!.explanation!.isNotEmpty
                                   ? prediction.explanation!
                                   : review.stateExplanation,
@@ -258,8 +279,8 @@ class ReviewDetailScreen extends StatelessWidget {
                                 color: !isAnalyzed
                                     ? AppTheme.textSecondary
                                     : (isFake
-                                        ? const Color(0xFF991B1B)
-                                        : const Color(0xFF166534)),
+                                          ? const Color(0xFF991B1B)
+                                          : const Color(0xFF166534)),
                                 fontWeight: FontWeight.w500,
                                 height: 1.35,
                               ),
@@ -343,7 +364,9 @@ class ReviewDetailScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
@@ -380,8 +403,11 @@ class ReviewDetailScreen extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.info_outline_rounded,
-                                  size: 15, color: Color(0xFFD97706)),
+                              Icon(
+                                Icons.info_outline_rounded,
+                                size: 15,
+                                color: Color(0xFFD97706),
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 'Lưu ý thử nghiệm',
@@ -422,9 +448,13 @@ class ReviewDetailScreen extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const Text('•',
-                            style: TextStyle(
-                                fontSize: 11, color: AppTheme.textMuted)),
+                        const Text(
+                          '•',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
                         Text(
                           'Phiên bản: ${prediction.modelVersion}',
                           style: const TextStyle(
@@ -434,9 +464,13 @@ class ReviewDetailScreen extends StatelessWidget {
                           ),
                         ),
                         if (prediction.isFallback) ...[
-                          const Text('•',
-                              style: TextStyle(
-                                  fontSize: 11, color: AppTheme.textMuted)),
+                          const Text(
+                            '•',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.textMuted,
+                            ),
+                          ),
                           const Text(
                             'Trạng thái: Thử nghiệm',
                             style: TextStyle(
@@ -502,13 +536,16 @@ class ReviewDetailScreen extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 1.5),
+                                    horizontal: 6,
+                                    vertical: 1.5,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFF1F5F9),
                                     borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
-                                        color: const Color(0xFFCBD5E1),
-                                        width: 0.8),
+                                      color: const Color(0xFFCBD5E1),
+                                      width: 0.8,
+                                    ),
                                   ),
                                   child: Text(
                                     'ID: #${review.id}',
@@ -525,15 +562,17 @@ class ReviewDetailScreen extends StatelessWidget {
                               Text(
                                 'Mã người dùng: #${review.userId}${review.date.isNotEmpty ? " • ${review.date}" : ""}',
                                 style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppTheme.textSecondary),
+                                  fontSize: 11,
+                                  color: AppTheme.textSecondary,
+                                ),
                               )
                             else if (review.date.isNotEmpty)
                               Text(
                                 review.date,
                                 style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppTheme.textSecondary),
+                                  fontSize: 11,
+                                  color: AppTheme.textSecondary,
+                                ),
                               ),
                           ],
                         ),
@@ -541,7 +580,9 @@ class ReviewDetailScreen extends StatelessWidget {
                       if (review.isVerifiedPurchase)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppTheme.riskLowBg,
                             borderRadius: BorderRadius.circular(8),
@@ -567,8 +608,8 @@ class ReviewDetailScreen extends StatelessWidget {
                         index < review.rating.floor()
                             ? Icons.star_rounded
                             : (index < review.rating
-                                ? Icons.star_half_rounded
-                                : Icons.star_outline_rounded),
+                                  ? Icons.star_half_rounded
+                                  : Icons.star_outline_rounded),
                         size: 18,
                         color: const Color(0xFFF59E0B),
                       ),
@@ -612,8 +653,11 @@ class ReviewDetailScreen extends StatelessWidget {
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.find_in_page_outlined,
-                                  size: 16, color: Color(0xFFD97706)),
+                              Icon(
+                                Icons.find_in_page_outlined,
+                                size: 16,
+                                color: Color(0xFFD97706),
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 'Cụm từ đáng ngờ phát hiện:',
@@ -626,18 +670,20 @@ class ReviewDetailScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
-                          ...review.suspiciousPhrases.map((phrase) => Padding(
-                                padding: const EdgeInsets.only(bottom: 3),
-                                child: Text(
-                                  '• "$phrase"',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontStyle: FontStyle.italic,
-                                    color: Color(0xFFB45309),
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          ...review.suspiciousPhrases.map(
+                            (phrase) => Padding(
+                              padding: const EdgeInsets.only(bottom: 3),
+                              child: Text(
+                                '• "$phrase"',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontStyle: FontStyle.italic,
+                                  color: Color(0xFFB45309),
+                                  fontWeight: FontWeight.w600,
                                 ),
-                              )),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -661,8 +707,11 @@ class ReviewDetailScreen extends StatelessWidget {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.insights_rounded,
-                            color: AppTheme.primaryBlue, size: 20),
+                        Icon(
+                          Icons.insights_rounded,
+                          color: AppTheme.primaryBlue,
+                          size: 20,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'Giải thích kết quả',
@@ -678,15 +727,17 @@ class ReviewDetailScreen extends StatelessWidget {
                     const Text(
                       'Phân tích mức độ tác động của các từ ngữ đặc trưng đến quyết định phân loại của mô hình:',
                       style: TextStyle(
-                          fontSize: 11.5,
-                          color: AppTheme.textSecondary,
-                          height: 1.35),
+                        fontSize: 11.5,
+                        color: AppTheme.textSecondary,
+                        height: 1.35,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     ...review.limeContributions.map((contrib) {
                       final isSuspicious = contrib.isSuspicious;
-                      final barColor =
-                          isSuspicious ? AppTheme.riskHigh : AppTheme.riskLow;
+                      final barColor = isSuspicious
+                          ? AppTheme.riskHigh
+                          : AppTheme.riskLow;
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -725,8 +776,9 @@ class ReviewDetailScreen extends StatelessWidget {
                                 value: contrib.weight.clamp(0.0, 1.0),
                                 minHeight: 6,
                                 backgroundColor: AppTheme.scaffoldBackground,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(barColor),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  barColor,
+                                ),
                               ),
                             ),
                           ],
@@ -786,15 +838,29 @@ class ReviewDetailScreen extends StatelessWidget {
                     child: TextButton.icon(
                       onPressed: () async {
                         try {
-                          await WorkspaceApi.request('/api/workspace/reviews/${review.id}/vote', method: 'PUT', body: {'useful': true});
-                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã lưu bình chọn hữu ích')));
+                          await WorkspaceApi.request(
+                            '/api/workspace/reviews/${review.id}/vote',
+                            method: 'PUT',
+                            body: {'useful': true},
+                          );
+                          if (context.mounted)
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Đã lưu bình chọn hữu ích'),
+                              ),
+                            );
                         } catch (e) {
-                          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+                          if (context.mounted)
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(e.toString())),
+                            );
                         }
                       },
                       icon: const Icon(Icons.thumb_up_alt_outlined, size: 16),
-                      label:
-                          const Text('Hữu ích', style: TextStyle(fontSize: 12)),
+                      label: const Text(
+                        'Hữu ích',
+                        style: TextStyle(fontSize: 12),
+                      ),
                       style: TextButton.styleFrom(
                         foregroundColor: AppTheme.primaryBlue,
                         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -802,13 +868,18 @@ class ReviewDetailScreen extends StatelessWidget {
                     ),
                   ),
                   Container(
-                      width: 1, height: 20, color: AppTheme.surfaceBorder),
+                    width: 1,
+                    height: 20,
+                    color: AppTheme.surfaceBorder,
+                  ),
                   Expanded(
                     child: TextButton.icon(
                       onPressed: () => _handleReportClick(context),
                       icon: const Icon(Icons.flag_outlined, size: 16),
-                      label:
-                          const Text('Báo cáo', style: TextStyle(fontSize: 12)),
+                      label: const Text(
+                        'Báo cáo',
+                        style: TextStyle(fontSize: 12),
+                      ),
                       style: TextButton.styleFrom(
                         foregroundColor: AppTheme.textSecondary,
                         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -850,7 +921,9 @@ class ReviewDetailScreen extends StatelessWidget {
     if (!auth.currentUser!.isActive) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.'),
+          content: Text(
+            'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
+          ),
           backgroundColor: AppTheme.riskHigh,
           duration: Duration(seconds: 3),
         ),
@@ -918,10 +991,7 @@ class _ScoreItem extends StatelessWidget {
         ),
         Text(
           subtitle,
-          style: const TextStyle(
-            fontSize: 10,
-            color: AppTheme.textMuted,
-          ),
+          style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
         ),
       ],
     );
@@ -973,9 +1043,10 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
     });
 
     debugPrint(
-        '[ReviewDetailScreen] Submitting report for review.id: "${widget.review.id}" '
-        '(userId: ${widget.review.userId}, productId: "${widget.review.productId}", '
-        'reason: "$_selectedReason")');
+      '[ReviewDetailScreen] Submitting report for review.id: "${widget.review.id}" '
+      '(userId: ${widget.review.userId}, productId: "${widget.review.productId}", '
+      'reason: "$_selectedReason")',
+    );
 
     try {
       await ReviewApiService.reportReview(
@@ -1052,8 +1123,14 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, size: 20, color: AppTheme.textMuted),
-                    onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(false),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: AppTheme.textMuted,
+                    ),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.of(context).pop(false),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -1083,8 +1160,8 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                                 index < widget.review.rating.floor()
                                     ? Icons.star_rounded
                                     : (index < widget.review.rating
-                                        ? Icons.star_half_rounded
-                                        : Icons.star_outline_rounded),
+                                          ? Icons.star_half_rounded
+                                          : Icons.star_outline_rounded),
                                 color: Colors.amber,
                                 size: 16,
                               );
@@ -1103,18 +1180,23 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
 
                         // Classification Label Badge
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: !isAnalyzed
                                 ? const Color(0xFFF1F5F9)
-                                : (isFake ? AppTheme.riskHighBg : AppTheme.riskLowBg),
+                                : (isFake
+                                      ? AppTheme.riskHighBg
+                                      : AppTheme.riskLowBg),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: !isAnalyzed
                                   ? const Color(0xFFCBD5E1)
                                   : (isFake
-                                      ? const Color(0xFFFCA5A5)
-                                      : const Color(0xFF86EFAC)),
+                                        ? const Color(0xFFFCA5A5)
+                                        : const Color(0xFF86EFAC)),
                             ),
                           ),
                           child: Text(
@@ -1124,7 +1206,9 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                               fontWeight: FontWeight.w700,
                               color: !isAnalyzed
                                   ? AppTheme.textSecondary
-                                  : (isFake ? AppTheme.riskHigh : AppTheme.riskLow),
+                                  : (isFake
+                                        ? AppTheme.riskHigh
+                                        : AppTheme.riskLow),
                             ),
                           ),
                         ),
@@ -1174,13 +1258,20 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                         },
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 10,
+                    ),
                     margin: const EdgeInsets.only(bottom: 6),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppTheme.primaryBlueSubtle : Colors.transparent,
+                      color: isSelected
+                          ? AppTheme.primaryBlueSubtle
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isSelected ? AppTheme.primaryBlue : AppTheme.surfaceBorder,
+                        color: isSelected
+                            ? AppTheme.primaryBlue
+                            : AppTheme.surfaceBorder,
                         width: isSelected ? 1.5 : 1,
                       ),
                     ),
@@ -1191,7 +1282,9 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                               ? Icons.radio_button_checked
                               : Icons.radio_button_off,
                           size: 18,
-                          color: isSelected ? AppTheme.primaryBlue : AppTheme.textMuted,
+                          color: isSelected
+                              ? AppTheme.primaryBlue
+                              : AppTheme.textMuted,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -1199,8 +1292,12 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                             label,
                             style: TextStyle(
                               fontSize: 13.5,
-                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                              color: isSelected ? AppTheme.primaryBlue : AppTheme.textPrimary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: isSelected
+                                  ? AppTheme.primaryBlue
+                                  : AppTheme.textPrimary,
                             ),
                           ),
                         ),
@@ -1241,7 +1338,10 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                 maxLines: 2,
                 decoration: InputDecoration(
                   hintText: 'Nhập thông tin chi tiết nếu có...',
-                  hintStyle: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+                  hintStyle: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textMuted,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(color: AppTheme.surfaceBorder),
@@ -1252,9 +1352,15 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppTheme.primaryBlue, width: 1.5),
+                    borderSide: const BorderSide(
+                      color: AppTheme.primaryBlue,
+                      width: 1.5,
+                    ),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
               ),
 
@@ -1270,7 +1376,11 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, size: 18, color: AppTheme.riskHigh),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 18,
+                        color: AppTheme.riskHigh,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1321,7 +1431,8 @@ class _ReportBottomSheetState extends State<_ReportBottomSheet> {
                       onPressed: _isSubmitting ? null : _submitReport,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryBlue,
-                        disabledBackgroundColor: AppTheme.primaryBlue.withValues(alpha: 0.6),
+                        disabledBackgroundColor: AppTheme.primaryBlue
+                            .withValues(alpha: 0.6),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),

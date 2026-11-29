@@ -72,12 +72,19 @@ class ReviewPredictor:
     def explain(self, content, samples=500):
         if not self.ready:
             raise HTTPException(503, 'Chưa nạp model')
+        import re
+        if re.search(r'[à-ỹđ]', content.casefold()):
+            raise HTTPException(422, 'Model LIME hiện tại là baseline tiếng Anh OR/CG; chưa hỗ trợ giải thích tiếng Việt.')
         from lime.lime_text import LimeTextExplainer
         classes = [str(x).lower() for x in self.model.classes_]
-        fake_idx = next(i for i, c in enumerate(classes) if c in ('1', 'fake', 'cg'))
+        fake_idx = next((i for i, c in enumerate(classes) if c in ('1', 'fake', 'cg')), None)
+        if fake_idx is None:
+            raise HTTPException(409, 'Không xác định được nhãn mục tiêu từ artifact hiện tại.')
         explanation = LimeTextExplainer(class_names=classes, random_state=42).explain_instance(
             content, self.model.predict_proba, labels=(fake_idx,), num_features=10, num_samples=samples)
-        return {'method': 'LIME', 'target': 'fake', 'samples': samples,
+        return {'method': 'LIME', 'task': 'review_OR_CG', 'language': 'en',
+                'target': 'CG', 'target_label': 'CG — nội dung máy tạo theo nhãn baseline, không phải kết luận spam',
+                'artifact_target_class': str(self.model.classes_[fake_idx]), 'samples': samples,
                 'features': [{'token': word, 'weight': float(weight)} for word, weight in explanation.as_list(label=fake_idx)],
                 'local_fidelity': float(explanation.score),
                 'note': 'Trọng số giải thích cục bộ, không chứng minh review gian lận.',

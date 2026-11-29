@@ -9,8 +9,9 @@ class WorkspaceApi {
   static http.Client Function() clientFactory = http.Client.new;
   static Future<dynamic> upload(
     String path,
-    List<http.MultipartFile> files,
-  ) async {
+    List<http.MultipartFile> files, {
+    Map<String, String> fields = const {},
+  }) async {
     final request = http.MultipartRequest(
       'POST',
       Uri.parse('${ApiConfig.baseUrl}$path'),
@@ -18,6 +19,7 @@ class WorkspaceApi {
     final token = AuthState.instance.token;
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     request.files.addAll(files);
+    request.fields.addAll(fields);
     final client = clientFactory();
     try {
       final response = await http.Response.fromStream(

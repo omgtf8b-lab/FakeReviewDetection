@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Lazada user DOM regression — not a live marketplace capture</title><style>body{font:17px/1.5 system-ui;max-width:900px;margin:30px auto}.mod-reviews{border:1px solid #aaa;padding:12px}pre{white-space:pre-wrap}</style><h1>Kiểm tra DOM người dùng cung cấp</h1><p>Không phải trang Lazada trực tiếp. Wrapper một review được dựng theo ảnh DevTools.</p><div class="mod-reviews"><div class="item" id="fixture-card"></div></div><pre id="result">Đang kiểm tra…</pre><script type="module">
+import {mergeCaptures} from '../merge.mjs?dom-check-20261029';
+const card=document.querySelector('#fixture-card');
+card.innerHTML=await (await fetch('./fixtures/lazada-user-content-20261029.html')).text();
+const source=await (await fetch('../capture.js')).text();
+const begin=source.indexOf(' const read=function(){');
+const end=source.indexOf(' let data=read(platform,200);');
+const extract=new Function(source.slice(begin,end)+'return read("lazada",200);');
+const expected='Nhẹ và thoáng khí, In logo chữ S,';
+const first=extract();
+const firstCapture={url:'https://www.lazada.vn/products/pdp-i13326005147-s116386241186.html',platform:'lazada',reviews:first.reviews.map(r=>({...r,source_review_id:r.id??null}))};
+const twice=mergeCaptures(firstCapture,firstCapture);
+card.parentNode.append(card.cloneNode(true));
+const two=extract();
+const secondCapture={...firstCapture,reviews:two.reviews.map(r=>({...r,source_review_id:r.id??null}))};
+const added=mergeCaptures(firstCapture,secondCapture);
+const again=mergeCaptures(added,secondCapture);
+const checks={one_review:first.reviews.length===1,exact_full_text:first.reviews[0]?.text===expected,
+ excludes_sku_and_helpful:!/(Màu sắc|Size|Helpful)/.test(first.reviews[0]?.text||''),
+ missing_metadata_stays_null:['id','author_id','rating','created_at'].every(k=>first.reviews[0]?.[k]===null),
+ svg_not_photo:first.reviews[0]?.images.length===0,
+ repeated_capture_idempotent:twice.reviews.length===1,
+ distinct_identical_missing_id_cards_preserved:added.reviews.length===2,
+ repeated_two_card_capture_idempotent:again.reviews.length===2};
+const result={status:Object.values(checks).every(Boolean)?'PASS':'FAIL',evidence_kind:'user_supplied_DOM_render_test_not_live_capture',
+ wrapper_reconstructed:true,reader_version:'1.1.4',checks,first_read:first,second_read_count:two.reviews.length,
+ source_ids_present:0,real_page_capture_verified:false};
+window.readerDomResult=result;
+document.querySelector('#result').textContent=JSON.stringify(result,null,2);
+</script></html>

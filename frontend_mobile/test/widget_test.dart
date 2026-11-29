@@ -30,7 +30,9 @@ void main() {
         'description': p.description,
         'shop_id': 1,
       };
-      if (path == '/api/products') {
+      if (path == '/api/marketplace/catalog') {
+        data = {'shops':[],'products':[],'users':[],'reviews':[],'reviewTotal':0};
+      } else if (path == '/api/products') {
         final search = (request.url.queryParameters['search'] ?? '')
             .toLowerCase();
         final items = MockData.products
@@ -107,7 +109,8 @@ void main() {
   ) async {
     await tester.pumpWidget(const FakeReviewDetectionApp());
 
-    expect(find.text('Kiểm tra sản phẩm'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('FRD Market'), findsOneWidget);
     expect(find.text('Kiểm tra'), findsOneWidget);
     expect(find.text('Lịch sử'), findsOneWidget);
     expect(find.text('Tài khoản'), findsWidgets);

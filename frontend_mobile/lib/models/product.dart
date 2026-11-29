@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'review.dart';
 
 enum RiskLevel {
@@ -195,13 +196,15 @@ class Product {
       trustScore: trustScore ?? this.trustScore,
       riskLevel: riskLevel ?? this.riskLevel,
       icon: icon ?? this.icon,
-      verifiedBuyerPercentage: verifiedBuyerPercentage ?? this.verifiedBuyerPercentage,
+      verifiedBuyerPercentage:
+          verifiedBuyerPercentage ?? this.verifiedBuyerPercentage,
       auditTags: auditTags ?? this.auditTags,
       reviews: reviews ?? this.reviews,
     );
   }
 
-  int get fakePercentage => totalReviews == 0 ? 0 : ((fakeReviewsCount / totalReviews) * 100).round();
+  int get fakePercentage =>
+      totalReviews == 0 ? 0 : ((fakeReviewsCount / totalReviews) * 100).round();
   int get genuineReviewsCount => totalReviews - fakeReviewsCount;
   int get genuinePercentage => 100 - fakePercentage;
 
@@ -253,22 +256,38 @@ class Product {
 
   static IconData _iconForCategory(String category) {
     final lower = category.toLowerCase();
-    if (lower.contains('am thanh') || lower.contains('tai nghe') || lower.contains('loa') || lower.contains('\u00e2m thanh')) {
+    if (lower.contains('am thanh') ||
+        lower.contains('tai nghe') ||
+        lower.contains('loa') ||
+        lower.contains('\u00e2m thanh')) {
       return Icons.headphones;
     }
-    if (lower.contains('dien thoai') || lower.contains('mobile') || lower.contains('\u0111i\u1ec7n tho\u1ea1i')) {
+    if (lower.contains('dien thoai') ||
+        lower.contains('mobile') ||
+        lower.contains('\u0111i\u1ec7n tho\u1ea1i')) {
       return Icons.smartphone;
     }
-    if (lower.contains('may tinh') || lower.contains('gaming') || lower.contains('laptop') || lower.contains('m\u00e1y t\u00ednh')) {
+    if (lower.contains('may tinh') ||
+        lower.contains('gaming') ||
+        lower.contains('laptop') ||
+        lower.contains('m\u00e1y t\u00ednh')) {
       return Icons.computer;
     }
-    if (lower.contains('dong ho') || lower.contains('suc khoe') || lower.contains('deo') || lower.contains('\u0111\u1ed3ng h\u1ed3')) {
+    if (lower.contains('dong ho') ||
+        lower.contains('suc khoe') ||
+        lower.contains('deo') ||
+        lower.contains('\u0111\u1ed3ng h\u1ed3')) {
       return Icons.watch;
     }
-    if (lower.contains('nha') || lower.contains('bep') || lower.contains('doi song') || lower.contains('nh\u00e0')) {
+    if (lower.contains('nha') ||
+        lower.contains('bep') ||
+        lower.contains('doi song') ||
+        lower.contains('nh\u00e0')) {
       return Icons.home_outlined;
     }
-    if (lower.contains('noi that') || lower.contains('van phong') || lower.contains('n\u1ed9i th\u1ea5t')) {
+    if (lower.contains('noi that') ||
+        lower.contains('van phong') ||
+        lower.contains('n\u1ed9i th\u1ea5t')) {
       return Icons.chair_outlined;
     }
     return Icons.inventory_2_outlined;

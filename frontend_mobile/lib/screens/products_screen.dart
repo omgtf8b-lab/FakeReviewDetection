@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../services/product_api_service.dart';
 import '../theme/app_theme.dart';
@@ -42,12 +44,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
         _isLoading = false;
         // Build category list from loaded products
         if (category == null || category == 'Tất cả') {
-          final cats = result.items
-              .map((p) => p.category)
-              .where((c) => c.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort();
+          final cats =
+              result.items
+                  .map((p) => p.category)
+                  .where((c) => c.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
           _categories = ['Tất cả', ...cats];
         }
       });
@@ -103,8 +106,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         label: Text(cat),
                         labelStyle: TextStyle(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? Colors.white : AppTheme.textSecondary,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.white
+                              : AppTheme.textSecondary,
                         ),
                         backgroundColor: AppTheme.scaffoldBackground,
                         selectedColor: AppTheme.primaryBlue,
@@ -112,7 +119,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                           side: BorderSide(
-                            color: isSelected ? AppTheme.primaryBlue : AppTheme.surfaceBorder,
+                            color: isSelected
+                                ? AppTheme.primaryBlue
+                                : AppTheme.surfaceBorder,
                           ),
                         ),
                         onSelected: (val) {
@@ -147,9 +156,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               ),
 
             // Content
-            Expanded(
-              child: _buildContent(),
-            ),
+            Expanded(child: _buildContent()),
           ],
         ),
       ),
@@ -180,7 +187,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 48, color: AppTheme.textMuted),
+              const Icon(
+                Icons.wifi_off_rounded,
+                size: 48,
+                color: AppTheme.textMuted,
+              ),
               const SizedBox(height: 14),
               Text(
                 _errorMessage!,
@@ -199,7 +210,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ],
@@ -221,12 +234,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   color: AppTheme.primaryBlueSubtle,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.inventory_2_outlined, size: 40, color: AppTheme.primaryBlueLight),
+                child: const Icon(
+                  Icons.inventory_2_outlined,
+                  size: 40,
+                  color: AppTheme.primaryBlueLight,
+                ),
               ),
               const SizedBox(height: 14),
               const Text(
                 'Chưa có sản phẩm',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary,
+                ),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -248,7 +269,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
         return ProductCard(
           product: product,
           onTap: () {
-            debugPrint('[ProductsScreen] Tapped product: id = ${product.id}, name = ${product.name}');
+            debugPrint(
+              '[ProductsScreen] Tapped product: id = ${product.id}, name = ${product.name}',
+            );
             Navigator.push(
               context,
               MaterialPageRoute(

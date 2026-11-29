@@ -1,7 +1,7 @@
 import React from 'react';
 import { Package, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { labels } from './demo';
+import { labels } from './marketConfig';
 
 const base = '/marketplace';
 

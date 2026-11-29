@@ -1,0 +1,19 @@
+{
+  "provenance": "User-provided DevTools observations; NOT full outerHTML and NOT complete card fixture",
+  "source_attachment": "1e0b3caf-86d0-4cf4-97f6-1742d604b0fe",
+  "observed_list": ".shopee-product-comment-list",
+  "observed_children": 6,
+  "children_are_proven_reviews": false,
+  "observed_ancestor_chain": [
+    "DIV.YNedDv",
+    "DIV.meQyXP",
+    "DIV.A7MTh",
+    "DIV.q2b7Oq",
+    "DIV.shopee-product-comment-list",
+    "DIV.product-ratings__list",
+    "DIV.product-ratings.ejmN1R"
+  ],
+  "full_card_structure_provided": false,
+  "source_id_rating_date_author_media": "not supplied; cannot infer",
+  "random_classes_used_as_parser_selectors": false
+}

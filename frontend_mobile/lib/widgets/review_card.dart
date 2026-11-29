@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/review.dart';
 import '../theme/app_theme.dart';
 import 'risk_badge.dart';
@@ -7,11 +8,7 @@ class ReviewCard extends StatelessWidget {
   final Review review;
   final VoidCallback onTap;
 
-  const ReviewCard({
-    super.key,
-    required this.review,
-    required this.onTap,
-  });
+  const ReviewCard({super.key, required this.review, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +25,7 @@ class ReviewCard extends StatelessWidget {
           color: isFake ? const Color(0xFFFFFBFB) : Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isFake
-                ? const Color(0xFFFCA5A5)
-                : AppTheme.surfaceBorder,
+            color: isFake ? const Color(0xFFFCA5A5) : AppTheme.surfaceBorder,
             width: isFake ? 1.2 : 1,
           ),
           boxShadow: [
@@ -91,7 +86,13 @@ class ReviewCard extends StatelessWidget {
                               ),
                             ),
                             if (review.date.isNotEmpty)
-                              const Text(' • ', style: TextStyle(fontSize: 10.5, color: AppTheme.textMuted)),
+                              const Text(
+                                ' • ',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: AppTheme.textMuted,
+                                ),
+                              ),
                           ],
                           if (review.date.isNotEmpty)
                             Text(
@@ -129,8 +130,8 @@ class ReviewCard extends StatelessWidget {
                       index < review.rating.floor()
                           ? Icons.star_rounded
                           : (index < review.rating
-                              ? Icons.star_half_rounded
-                              : Icons.star_outline_rounded),
+                                ? Icons.star_half_rounded
+                                : Icons.star_outline_rounded),
                       size: 15,
                       color: const Color(0xFFF59E0B),
                     ),
@@ -179,11 +180,17 @@ class ReviewCard extends StatelessWidget {
               children: [
                 if (isFake)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppTheme.riskHighBg,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFFECACA), width: 1),
+                      border: Border.all(
+                        color: const Color(0xFFFECACA),
+                        width: 1,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
