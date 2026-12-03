@@ -25,7 +25,8 @@ export default function Login() {
 
     try {
       await login(email.trim(), password);
-      const redirectPath = location.state?.from?.pathname || '/marketplace';
+      const from = location.state?.from;
+      const redirectPath = from?.pathname ? from.pathname + (from.search || '') + (from.hash || '') : '/marketplace';
       navigate(redirectPath, { replace: true });
     } catch (err) {
       setError(formatApiError(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại email hoặc mật khẩu.'));

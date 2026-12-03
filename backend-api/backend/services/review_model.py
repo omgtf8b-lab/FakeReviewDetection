@@ -31,4 +31,6 @@ class EnglishLegacyModel:
                 'legacy_prediction': prediction}
 
 
-review_model: ReviewModel = EnglishLegacyModel()
+from services.multilingual_nlp import MultilingualReviewModel
+
+review_model: ReviewModel = MultilingualReviewModel()

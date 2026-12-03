@@ -1,5 +1,7 @@
 # Fake Review Detection
 
+**FRD Market** integrates product and shop management, approved reviews, review verification and shop warnings in React and Flutter with a shared FastAPI backend. The synthetic catalog contains 25 shops and 625 products. See [FRD Market setup](docs/FRD_MARKET.md) for the integrated application.
+
 FastAPI backend, React web client and Flutter client for collecting and examining product reviews from Shopee, Lazada and TikTok Shop. The consumer workflow accepts a product URL or supplied review/media evidence. Administrative screens expose collection jobs, stored evidence and analysis.
 
 ## Source map
@@ -53,6 +55,6 @@ Check client-specific READMEs for configuration options. Do not launch a second 
 
 The upgraded classifier artifact is deliberately not committed. See `backend-api/backend/ml/models/README.md` and `ARTIFACTS.json` for provisioning and integrity information. A fresh clone can inspect collection code without it, but model inference returns HTTP 503 until a trusted compatible model is supplied. The inherited research model under root `outputs/` is not automatically substituted for the calibrated API model.
 
-Collection is best effort. Marketplace permissions, rate limits, network failures, login gates and layout changes can prevent access. The code does not guarantee every review or bypass CAPTCHA. A suspected review is not proof of fraud or of counterfeit merchandise. The current English OR/CG classifier has not been validated for Vietnamese, teencode, emojis, image authenticity or video authenticity.
+For the legacy external collector, access depends on source permissions, rate limits and page structure. In FRD Market, Vietnamese review verification can use the separately provisioned ViSoBERT spam model, and English inference uses its own OR/CG model. The models assess review text. Confirming the origin of a product requires additional evidence.
 
 See [synchronization and safe testing](docs/GITHUB_SYNC.md) for exclusions, testing isolation and remaining issues. Historical implementation notes are in [README_UPGRADE.md](README_UPGRADE.md); consult current source and tests when those notes disagree.

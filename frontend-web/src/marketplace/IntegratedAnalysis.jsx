@@ -1,22 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { InspectionResult } from '../pages/ProductInspector';
-import DemoScenario from './DemoScenario';
-import { scenarioForProduct } from './demoScenarios';
 
-export default function IntegratedAnalysis({ product, reviews = [] }) {
-  const { isAuthenticated } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const demoProduct = !!scenarioForProduct(product);
-  useEffect(() => {
-    if (demoProduct && params.get('preview') === '0') {
-      const next = new URLSearchParams(params);
-      next.set('preview', '1');
-      setParams(next, { replace: true });
-    }
-  }, [demoProduct, params, setParams]);
+export default function IntegratedAnalysis({ product, reviews = [], autoStart = false }) {
+  const { isAuthenticated, user } = useAuth();
   const [kind, setKind] = useState('all');
   const [job, setJob] = useState(null);
   const [error, setError] = useState('');
@@ -41,6 +30,8 @@ export default function IntegratedAnalysis({ product, reviews = [] }) {
     } catch (failure) { setError(failure.message); }
     finally { setBusy(false); }
   }
+  const started = useRef(false);
+  useEffect(()=>{if(autoStart && isAuthenticated && !started.current){started.current=true;start();}},[autoStart,isAuthenticated]);
   async function replay(snapshotId) {
     try { setJob(await api.post('/api/product-links/snapshots/' + snapshotId + '/analyze')); }
     catch (failure) { setError(failure.message); }
@@ -48,19 +39,17 @@ export default function IntegratedAnalysis({ product, reviews = [] }) {
   const pending = busy || ['queued', 'running'].includes(job?.status);
   return <section className="mk-panel mk-reader-controls">
     <h3>Phân tích và kết luận về sản phẩm</h3>
-    {demoProduct ? <DemoScenario product={product} reviews={reviews} /> : <>
     <label>Nguồn nội dung<select value={kind} disabled={pending} onChange={event => { setKind(event.target.value); setJob(null); setError(''); }}>
       <option value="all">Toàn bộ bình luận nội bộ đã duyệt</option>
       <option value="synthetic">Bình luận từ danh mục nội bộ</option>
       <option value="user_supplied_unverified">Bình luận do người dùng gửi</option>
     </select></label>
-    <p>Xem gợi ý mua hàng từ toàn bộ đánh giá đã duyệt của sản phẩm.</p>
+    <p>Đọc toàn bộ bình luận đã duyệt để tổng hợp gợi ý mua hàng.</p>
     {isAuthenticated ? <button className="mk-button" disabled={pending} onClick={start}>{pending ? 'Đang phân tích và tổng hợp kết luận…' : 'Phân tích và kết luận sản phẩm'}</button>
       : <Link className="mk-button" to="/login" state={{ from: { pathname: window.location.pathname + window.location.search } }}>Đăng nhập để phân tích</Link>}
     {job && <p className="inspect-muted">{job.status === 'completed' ? 'Đã hoàn tất phân tích đánh giá.' : job.status === 'failed' ? 'Chưa hoàn tất phân tích. Vui lòng thử lại.' : 'Đang tổng hợp gợi ý mua hàng…'}</p>}
     {error && <p className="mk-error" role="alert">{error}</p>}
-    <InspectionResult job={job} onReplay={replay} />
-    <Link className="mk-text-link" to="/history">Lịch sử phân tích và snapshot</Link>
-    </>}
+    <InspectionResult job={job} showAccounts={['admin','engineer'].includes(user?.role)} onReplay={replay} />
+    <Link className="mk-text-link" to="/history">Lịch sử phân tích</Link>
   </section>;
 }

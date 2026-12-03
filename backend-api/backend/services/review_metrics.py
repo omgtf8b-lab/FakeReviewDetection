@@ -35,7 +35,8 @@ def metrics(collected, rows, purchase):
                      'warning_at_percent': purchase['policy']['max_suspicious_percent']},
         'accounts': {'unique_ids': len(accounts), 'reviews_with_id': linked, 'missing_id_reviews': total-linked,
                      'repeated_ids': sum(count >= 3 for count in accounts.values()),
-                     'basis': 'marketplace_user_fk' if collected.get('platform') == 'frd_marketplace' else 'source_author_id_unverified',
+                     'basis': ('includes_synthetic_scenario_ids' if any(row.get('author_id_basis') == 'synthetic_scenario' for row in rows)
+                               else 'marketplace_user_fk' if collected.get('platform') == 'frd_marketplace' else 'source_author_id_unverified'),
                      'top_repeated': [{'user_id': uid, 'reviews': count, 'flagged_reviews': flagged_accounts[uid]}
                                       for uid, count in accounts.most_common(20) if count >= 3],
                      'note': 'ID nhận diện tài khoản, không xác minh một người độc lập. Thiếu ID không tự coi là bất thường.'},

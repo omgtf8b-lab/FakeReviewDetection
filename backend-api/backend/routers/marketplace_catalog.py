@@ -19,6 +19,44 @@ from services.marketplace_catalog import (
 router = APIRouter(prefix='/api/marketplace', tags=['Marketplace'])
 
 
+@router.get('/shops/{shop_id}/assessment')
+def shop_assessment(shop_id: str, db: Session=Depends(get_db)):
+    from services.shop_review_assessment import assess_shop
+    return assess_shop(db, shop_id)
+
+
+@router.get('/reviewer-audit')
+def reviewer_audit(mode: Literal['demo', 'live']='demo', q: str=Query('', max_length=150),
+                   suspicious_only: bool=False, account_id: str | None=None,
+                   page: int=Query(1, ge=1), page_size: int=Query(28, ge=1, le=100),
+                   db: Session=Depends(get_db), user=Depends(get_current_user)):
+    if user.role not in ('admin', 'engineer', 'seller'):
+        raise HTTPException(403, 'Chỉ tài khoản quản trị được tra cứu người đánh giá.')
+    if mode == 'demo' and user.role == 'seller':
+        raise HTTPException(403, 'Danh sách demo toàn sàn chỉ dành cho quản trị và kiểm duyệt.')
+    from services.reviewer_audit import demo_accounts, live_accounts
+    rows = demo_accounts(db) if mode == 'demo' else live_accounts(db, user)
+    summary = dict(accounts=len(rows), suspicious=sum(row['status'] == 'suspicious' for row in rows),
+                   reviews=sum(row['reviews'] for row in rows))
+    if account_id is not None:
+        rows = [row for row in rows if row['identity_key'] == account_id]
+    needle = q.strip().casefold()
+    if needle:
+        rows = [row for row in rows if needle in row['id'].casefold() or needle in row['username'].casefold()]
+    if suspicious_only:
+        rows = [row for row in rows if row['status'] == 'suspicious']
+    total = len(rows)
+    items = []
+    for row in rows[(page-1)*page_size:page*page_size]:
+        item = dict(row)
+        if account_id is None:
+            item.pop('evidence', None)
+        items.append(item)
+    return dict(items=items, total=total, page=page, page_size=page_size, summary=summary,
+                mode=mode, scope='own_shops' if user.role == 'seller' else 'marketplace',
+                policy='cross_shop_plus_repetition_or_burst_v1')
+
+
 def optional_user(credentials=Depends(bearer_scheme), db: Session=Depends(get_db)):
     return get_current_user(credentials, db) if credentials else None
 

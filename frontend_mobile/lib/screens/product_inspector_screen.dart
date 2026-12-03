@@ -36,7 +36,7 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
   bool _busy = false;
   String _reviewFilter = 'all';
   int _visibleReviewLimit = 50;
-  String _analysisMode = 'first_1000';
+  String _analysisMode = 'all';
   double _referenceThreshold = 50;
   bool _appendBatch = false;
   bool get _pending => ['queued', 'running'].contains(_job?['status']);
@@ -75,7 +75,12 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
       final rows = await WorkspaceApi.request(root);
       if (mounted && token == AuthState.instance.token) {
         setState(() {
-          _history = rows as List<dynamic>;
+          _history = (rows as List<dynamic>)
+              .where(
+                (row) =>
+                    ['frd_marketplace', 'upload'].contains(row['platform']),
+              )
+              .toList();
         });
       }
     } catch (e) {
@@ -199,18 +204,7 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
       });
       return;
     }
-    await _execute(
-      () => WorkspaceApi.request(
-        root,
-        method: 'POST',
-        body: {
-          'url': _url.text.trim(),
-          'limit': 20000,
-          'analysis_mode': _analysisMode,
-          'reference_threshold': _referenceThreshold,
-        },
-      ),
-    );
+    setState(() => _error = 'Vui lòng dán link sản phẩm trên FRD Market.');
   }
 
   Future<void> _files(bool video) async {
@@ -481,29 +475,9 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
     );
   }
 
-  Widget _sourceFallback() {
-    final link = (_job?['url'] ?? _url.text.trim()).toString();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Chưa đọc được review? Tiếp tục bằng Chrome Reader'),
-        const Text(
-          '1. Mở đúng trang sản phẩm trên Chrome, vào Đánh giá và tải thêm nội dung bạn được phép xem.\n2. Dùng Chrome Reader từ web FakeReviewDetection để xuất JSON, tối đa 200 review. Không vượt CAPTCHA.\n3. Nhập CSV/JSON bên dưới; nguồn nhập được ghi riêng với thu thập live.',
-        ),
-        SelectableText(link),
-        TextButton(
-          onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: link));
-          },
-          child: const Text('Sao chép link để mở trên Chrome'),
-        ),
-        OutlinedButton(
-          onPressed: _busy || _pending ? null : _importReviews,
-          child: const Text('Nhập CSV / JSON từ nguồn được phép'),
-        ),
-      ],
-    );
-  }
+  Widget _sourceFallback() => const Text(
+    'Vui lòng chọn sản phẩm FRD Market có bình luận đã duyệt để kiểm tra.',
+  );
 
   Widget _result() {
     final data = _job?['result'];
@@ -782,7 +756,7 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Dán link Shopee, TikTok Shop, Lazada hoặc gửi ảnh/video để xem dấu hiệu và bằng chứng.',
+                'Dán link sản phẩm FRD Market hoặc gửi ảnh/video để xem dấu hiệu và bằng chứng.',
               ),
               const SizedBox(height: 20),
             ],
@@ -809,54 +783,16 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
                 ),
               ),
             if (signedIn && !widget.historyOnly) ...[
-              DropdownButtonFormField<String>(
-                initialValue: _analysisMode,
-                decoration: const InputDecoration(
-                  labelText: 'Phạm vi phân tích',
-                ),
-                items: const [
-                  DropdownMenuItem(
-                    value: 'first_1000',
-                    child: Text('Tối đa 1.000 review đủ điều kiện đầu tiên'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'all',
-                    child: Text('Toàn bộ dữ liệu thu thập được'),
-                  ),
-                ],
-                onChanged: _busy || _pending
-                    ? null
-                    : (value) =>
-                          setState(() => _analysisMode = value ?? 'first_1000'),
-              ),
-              Text(
-                'Ngưỡng tham chiếu: ${_referenceThreshold.toStringAsFixed(0)}% — chưa phải xác suất AI',
-              ),
-              Slider(
-                value: _referenceThreshold,
-                min: 0,
-                max: 100,
-                divisions: 100,
-                onChanged: _busy || _pending
-                    ? null
-                    : (value) => setState(() => _referenceThreshold = value),
-              ),
-              CheckboxListTile(
-                value: _appendBatch,
-                title: const Text('Gộp batch mới vào bản lưu đang xem'),
-                onChanged: _busy || _pending
-                    ? null
-                    : (value) => setState(() => _appendBatch = value ?? false),
-              ),
               const Text(
-                'Dừng khi nguồn hạn chế hoặc hết thời gian. Không bù dữ liệu để đủ 1.000.',
+                'Phân tích toàn bộ bình luận nội bộ đã duyệt của sản phẩm.',
               ),
+              const SizedBox(height: 12),
               TextField(
                 controller: _url,
                 keyboardType: TextInputType.url,
                 decoration: const InputDecoration(
                   labelText: 'Link sản phẩm',
-                  hintText: 'https://shopee.vn/…',
+                  hintText: 'Link sản phẩm FRD Market…',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -884,14 +820,6 @@ class _ProductInspectorScreenState extends State<ProductInspectorScreen> {
               const Text(
                 'Tối đa 6 tệp · 40 MB/tệp · 60 MB/lần · video tối đa 5 phút.',
                 style: TextStyle(fontSize: 12),
-              ),
-              TextButton(
-                onPressed: _busy || _pending ? null : _importReviews,
-                child: const Text('Dự phòng: nhập file review JSON'),
-              ),
-              TextButton(
-                onPressed: _busy || _pending ? null : _manualReview,
-                child: const Text('Dự phòng: viết review trực tiếp'),
               ),
             ],
             if (_error != null)

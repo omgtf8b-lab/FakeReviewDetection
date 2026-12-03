@@ -2,9 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMarketCatalog } from '../src/marketplace/catalogSeed.js';
 import { demoScenarioResult, scenarioForProduct } from '../src/marketplace/demoScenarios.js';
+import { cautionProductCount } from '../src/marketplace/reviewFixtures.js';
 
-test('each original shop has 20 favorable and 5 caution scenarios with consistent assumed scores', () => {
+test('25 shops contain only five warning scenarios with varied product risk', () => {
   const data = createMarketCatalog();
+  assert.equal(data.shops.length,25);
+  assert.equal(data.shops.filter(shop=>cautionProductCount(shop.id)>=5).length,5);
+  assert.equal(data.shops.filter(shop=>cautionProductCount(shop.id)<5).length,20);
   const reviews = new Map();
   for (const row of data.reviews) {
     if (!reviews.has(row.productId)) reviews.set(row.productId, []);
@@ -12,8 +16,8 @@ test('each original shop has 20 favorable and 5 caution scenarios with consisten
   }
   for (const shop of data.shops) {
     const products = data.products.filter(product => product.shopId === shop.id);
-    assert.equal(products.filter(product => scenarioForProduct(product) === 'favorable').length, 20);
-    assert.equal(products.filter(product => scenarioForProduct(product) === 'caution').length, 5);
+    assert.equal(products.filter(product => scenarioForProduct(product) === 'favorable').length, 25-cautionProductCount(shop.id));
+    assert.equal(products.filter(product => scenarioForProduct(product) === 'caution').length, cautionProductCount(shop.id));
     for (const product of products) {
       const result = demoScenarioResult(product, reviews.get(product.id));
       assert.equal(result.presentation_only, true);

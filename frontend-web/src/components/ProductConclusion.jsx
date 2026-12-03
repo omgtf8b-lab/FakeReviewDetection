@@ -5,13 +5,13 @@ import ReviewSummary from './ReviewSummary';
 
 const content = {
   CONSIDER: { title: 'Có thể cân nhắc mua', label: 'TÍN HIỆU TÍCH CỰC', Icon: ShieldCheck,
-    description: 'Các đánh giá hiện có mang lại tín hiệu tích cực và đáp ứng tiêu chí tham khảo. Hãy đối chiếu thêm nhu cầu, giá và chính sách của cửa hàng.' },
+    description: 'Đánh giá nhìn chung tích cực. Bạn có thể cân nhắc sản phẩm này.' },
   CAUTION: { title: 'Nên cẩn trọng trước khi mua', label: 'CẦN XEM KỸ',
-    Icon: ShieldAlert, description: 'Các đánh giá hiện tại có dấu hiệu cần kiểm tra. Bạn nên đọc kỹ phản hồi thực tế và chính sách đổi trả trước khi quyết định.' },
+    Icon: ShieldAlert, description: 'Có dấu hiệu bất thường trong đánh giá. Hãy xem kỹ bình luận trước khi mua.' },
   REVIEW_MORE: { title: 'Nên xem thêm đánh giá', label: 'CẦN THÊM THÔNG TIN',
-    Icon: SearchCheck, description: 'Các phản hồi chưa đủ nhất quán để gợi ý mua. Hãy xem thêm trải nghiệm sử dụng và so sánh với sản phẩm tương tự.' },
+    Icon: SearchCheck, description: 'Đánh giá còn trái chiều. Nên đọc thêm trước khi quyết định.' },
   INSUFFICIENT_EVIDENCE: { title: 'Chưa đủ cơ sở để khuyên mua', label: 'CHƯA ĐỦ THÔNG TIN',
-    Icon: Info, description: 'Hiện chưa có đủ đánh giá phù hợp để đưa ra gợi ý mua hàng. Bạn nên tìm thêm phản hồi trước khi quyết định.' },
+    Icon: Info, description: 'Chưa đủ bình luận để đưa ra gợi ý mua hàng.' },
 };
 
 export default function ProductConclusion({ result }) {

@@ -1,14 +1,12 @@
 export const roles = {
-  SUPER_ADMIN: 'Toàn quyền quản trị Marketplace',
-  SHOP_OWNER: 'Quản lý shop và sản phẩm được giao',
-  MODERATOR: 'Kiểm duyệt bình luận',
+  SUPER_ADMIN: 'Cấp 1 · Toàn quyền quản trị Marketplace',
+  SHOP_OWNER: 'Cấp 2 · Quản lý shop và sản phẩm được giao',
+  MODERATOR: 'Cấp 2 · Kiểm duyệt bình luận',
   CUSTOMER: 'Xem sản phẩm và gửi đánh giá',
 };
 
 export const sources = {
   internal_demo: 'Nội bộ',
-  marketplace_import: 'Nhập từ sàn',
-  external_reader: 'Chrome Reader',
 };
 
 export const categories = ['Gia dụng', 'Thời trang', 'Làm đẹp', 'Điện lạnh'];

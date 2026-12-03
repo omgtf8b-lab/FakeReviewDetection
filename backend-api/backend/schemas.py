@@ -7,6 +7,11 @@ Label = Literal["real", "fake", "pending"]
 VerificationStatus = Literal["verified", "not_found", "unverified", "revoked"]
 
 
+class UserLogin(BaseModel):
+    email: EmailStr = Field(description="Email đăng nhập")
+    password: str = Field(min_length=1, max_length=128, description="Mật khẩu hiện có của tài khoản")
+
+
 class UserAuth(BaseModel):
     email: EmailStr = Field(description="Email đăng nhập")
     password: str = Field(min_length=8, max_length=128, description="Mật khẩu tối thiểu 8 ký tự")
@@ -283,4 +288,3 @@ class ReviewReportResponse(BaseModel):
     description: Optional[str] = None
     status: str
     created_at: datetime
-

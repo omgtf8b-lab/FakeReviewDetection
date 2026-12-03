@@ -1,16 +1,35 @@
 import 'package:flutter/material.dart';
 
 import 'market_api.dart';
+import '../services/auth_state.dart';
 import 'market_analysis.dart';
+import 'review_trust_overview.dart';
+import 'shop_review_overview.dart';
+
+String? readableReview(Json row) {
+  final model = row['model_analysis'] as Map?;
+  final normalized = (model?['normalization'] as Map?)?['text'] as String?;
+  String comparable(String text) => text.toLowerCase().replaceAll(RegExp(r'[\s.,!?;:]+'), '');
+  return normalized != null && comparable(normalized) != comparable('${row['text'] ?? ''}') ? normalized : null;
+}
+
+String buyerRating(Json row) {
+  final rating = row['rating'];
+  if (rating is! num || !rating.isFinite || rating < 1 || rating > 5) return 'Chưa chấm sao';
+  final label = rating >= 4 ? 'Hài lòng' : rating <= 2 ? 'Không hài lòng' : 'Bình thường';
+  return 'Người mua chấm: $rating/5 sao · $label';
+}
 
 class MarketResult extends StatefulWidget {
   final Json result;
-  const MarketResult({super.key, required this.result});
+  final ValueChanged<Json>? onInspectProduct;
+  const MarketResult({super.key, required this.result, this.onInspectProduct});
   @override
   State<MarketResult> createState() => _MarketResultState();
 }
 
 class _MarketResultState extends State<MarketResult> {
+  final evidenceKey = GlobalKey();
   String filter = 'all';
   int limit = 20, idLimit = 10;
   @override
@@ -27,6 +46,11 @@ class _MarketResultState extends State<MarketResult> {
   Widget build(BuildContext context) {
     final result = widget.result, demo = result['presentation_only'] == true;
     final rows = items(result, 'reviews');
+    final users = accountLabels(rows);
+    final showAccounts = [
+      'admin',
+      'engineer',
+    ].contains(AuthState.instance.currentUser?.role);
     final support = Map<String, dynamic>.from(
       result['purchase_support'] as Map? ?? {},
     );
@@ -63,6 +87,10 @@ class _MarketResultState extends State<MarketResult> {
               style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
             ),
           ),
+        if (summary != null) ReviewTrustOverview(summary: summary, onViewReviews: () {
+          final target = evidenceKey.currentContext;
+          if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 350));
+        }),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -165,7 +193,8 @@ class _MarketResultState extends State<MarketResult> {
             ],
           ),
         ),
-        if (warnings.isNotEmpty) ...[
+        if (result['internal_shop_id'] != null) ShopReviewOverview(shopId:'${result['internal_shop_id']}',onSelect:widget.onInspectProduct),
+        if (showAccounts && warnings.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(
             'ID thuộc nhóm cảnh báo (${warnings.length})',
@@ -181,10 +210,12 @@ class _MarketResultState extends State<MarketResult> {
                     color: Colors.orange,
                   ),
                   title: Text(
-                    '${a['user_id']}',
+                    "ID tài khoản: ${users['${a['user_id']}']?.substring(4) ?? 'Chưa có ID'}",
                     style: const TextStyle(fontSize: 12),
                   ),
-                  subtitle: Text('${a['reviews']} bình luận cảnh báo'),
+                  subtitle: Text(
+                    "${users['${a['user_id']}'] ?? ''}\n${a['reviews']} bình luận cảnh báo",
+                  ),
                 ),
               ),
           if (warnings.length > idLimit)
@@ -194,9 +225,10 @@ class _MarketResultState extends State<MarketResult> {
             ),
         ],
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'Bình luận và bằng chứng',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+          key: evidenceKey,
+          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
@@ -229,19 +261,40 @@ class _MarketResultState extends State<MarketResult> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${row['rating'] ?? '—'}/5 ★ · ${(row['signals'] as List? ?? []).isEmpty ? 'Chưa ghi nhận dấu hiệu' : 'Cần kiểm tra thêm'}',
+                        buyerRating(row),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 8),
                       Text('${row['text'] ?? row['content'] ?? ''}'),
-                      const SizedBox(height: 8),
-                      Text(
-                        'ID: ${row['author_id'] ?? 'Chưa gắn tài khoản'}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.blueGrey,
+                      if ((row['model_analysis'] as Map?)?['status'] == 'analyzed' &&
+                          (row['model_analysis'] as Map?)?['score'] is num)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text('Điểm nghi ngờ ${(row['model_analysis'] as Map)['task'] == 'review_spam' ? 'spam' : 'viết tự động'}: ${(((row['model_analysis'] as Map)['score'] as num) * 10).toStringAsFixed(2).replaceAll('.', ',')}/10', style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
                         ),
-                      ),
+                      if (readableReview(row) != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text('Hiểu là: ${readableReview(row)}', style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
+                        ),
+                      const SizedBox(height: 8),
+                      if (showAccounts)
+                        Text(
+                          'ID tài khoản: ${users['${row['author_id']}']?.substring(4) ?? 'Chưa có ID'}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.blueGrey,
+                          ),
+                        ),
+                      if (showAccounts &&
+                          users.containsKey('${row['author_id']}'))
+                        Text(
+                          users['${row['author_id']}']!,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.blueGrey,
+                          ),
+                        ),
                       if (row['created_at'] != null)
                         Text(
                           'Ngày: ${row['created_at']}',

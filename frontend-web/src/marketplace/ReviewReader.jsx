@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import IntegratedAnalysis from './IntegratedAnalysis';
 import { Empty, SearchField, matches } from './MarketplaceUi';
 import { Pagination, usePagination } from './Pagination';
@@ -52,11 +51,5 @@ export default function ReviewReader({ product, reviews }) {
     </article>)}</div>
     {!filtered.length && <Empty title="Không có bình luận phù hợp" />}
     <Pagination total={filtered.length} page={pager.page} pageSize={20} onChange={pager.setPage} />
-    <div className="mk-panel mk-reader-controls"><h3>Đọc đánh giá từ sàn bên ngoài</h3>
-      <p>Chrome Reader thu thập bình luận đã tải trên Shopee, Lazada và TikTok Shop.</p>
-      <div className="mk-actions"><a className="mk-button mk-button-outline" href="/browser-reader.zip" download>Tải Chrome Reader</a>
-        <a className="mk-text-link" href="/browser-reader-guide.html" target="_blank" rel="noreferrer">Hướng dẫn sử dụng</a>
-        <Link className="mk-text-link" to="/review-check">Mở công cụ nhập bình luận từ sàn</Link></div>
-    </div>
   </section>;
 }

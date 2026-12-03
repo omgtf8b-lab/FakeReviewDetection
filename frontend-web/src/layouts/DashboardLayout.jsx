@@ -37,7 +37,7 @@ export default function DashboardLayout() {
   const pageTitle = getPageTitle(location.pathname);
 
   if (loading) return <p style={{padding:32}}>Đang khôi phục phiên đăng nhập…</p>;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" state={{from:location}} replace />;
 
   const toggleSidebar = () => {
     if (window.innerWidth <= 768) {

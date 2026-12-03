@@ -1,5 +1,6 @@
 """Analyze stored Marketplace reviews through the shared snapshot/job pipeline."""
 import json
+import re
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -20,6 +21,25 @@ class InternalAnalysis(BaseModel):
     product_id: str = Field(pattern=r'^[A-Za-z0-9_-]{1,100}$')
     analysis_mode: Literal['first_1000', 'all'] = 'all'
     data_kind: Literal['all', 'synthetic', 'user_supplied_unverified'] = 'all'
+
+
+def review_author(row, original_total=None):
+    """Real account FK wins. Generated demo identities never become login accounts."""
+    if row.user_id:
+        return {'author_id': str(row.user_id), 'author_id_basis': 'marketplace_user_fk'}
+    from services.reviewer_audit import product_slot
+    match = re.fullmatch(re.escape(row.product_id) + r'-r([1-9]\d*)', row.id)
+    if (row.data_kind == 'synthetic' and row.source == 'internal_demo'
+            and product_slot(row.product_id) is not None and match):
+        if original_total:
+            from services.demo_review_fixture import fixture
+            value = fixture(row.product_id, row.id, row.rating, original_total)
+            if value and value['content'] == row.content:
+                return {'author_id': value['author_id'], 'author_id_basis': 'synthetic_scenario',
+                        'original_user_id': None, 'fixture_version': value['version']}
+        return {'author_id': f'demo-{row.product_id}-user-{int(match[1]):04}',
+                'author_id_basis': 'synthetic_scenario', 'original_user_id': None}
+    return {'author_id': None, 'author_id_basis': 'not_linked_to_account'}
 
 
 @router.post('/analyses', status_code=202)
@@ -62,10 +82,9 @@ def submit(body: InternalAnalysis, tasks: BackgroundTasks,
         'purchase_policy': PurchasePolicy().model_dump(), 'reference_threshold': 50,
         'reviews': [{
             'id': row.id, 'source_review_id': row.id, 'text': row.content,
-            'rating': row.rating, 'author_id': str(row.user_id) if row.user_id else None,
-            'author_id_basis': 'marketplace_user_fk' if row.user_id else 'not_linked_to_account',
+            'rating': row.rating, **review_author(row, product.sold * 8 // 10),
             'data_kind': row.data_kind,
-            'created_at': row.created_at.isoformat(), 'language': 'vi', 'images': [], 'videos': [],
+            'created_at': row.created_at.isoformat(), 'language': 'unknown', 'images': [], 'videos': [],
         } for row in rows],
     }
     try:

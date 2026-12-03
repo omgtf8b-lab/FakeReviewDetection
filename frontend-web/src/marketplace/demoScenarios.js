@@ -1,10 +1,11 @@
 import { summarizeReviews } from '../lib/reviewSummary.js';
+import { cautionProductCount } from './reviewFixtures.js';
 // Presentation fixtures only. Never used by the API, model, export or history.
 export function scenarioForProduct(product) {
   if (product?.data_kind !== 'synthetic') return null;
-  const match = /^(home|fashion|beauty|cooling)-([1-5])-p([1-9]|1\d|2[0-5])$/.exec(product.id || '');
+  const match = /^(home|fashion|beauty|cooling)-([1-7])-p([1-9]|1\d|2[0-5])$/.exec(product.id || '');
   if (!match || product.shopId !== `${match[1]}-${match[2]}`) return null;
-  return Number(match[3]) <= 20 ? 'favorable' : 'caution';
+  return Number(match[3]) <= 25-cautionProductCount(product.shopId) ? 'favorable' : 'caution';
 }
 
 export function demoScenarioResult(product, reviews) {
@@ -31,11 +32,13 @@ export function demoScenarioResult(product, reviews) {
   const percent = Math.round(10000 * assumedFlagged / rows.length) / 100;
   const status = score == null ? 'INSUFFICIENT_EVIDENCE' : score < 40 || percent >= 40 ? 'CAUTION' : score >= 60 ? 'CONSIDER' : 'REVIEW_MORE';
   let warningReview = 0, regularReview = 0;
+  const sector = ['home','fashion','beauty','cooling'].indexOf(product.id.split('-')[0]);
+  const slot = (shopNumber <= 5 ? sector * 125 + (shopNumber - 1) * 25 : 500 + sector * 50 + (shopNumber - 6) * 25) + productNumber - 1;
   const warningAccounts = new Map();
   const scenarioRows = rows.map((row,index) => {
     const flagged = flaggedSet.has(index);
     const sequence = flagged ? Math.floor(warningReview++ / 5) + 1 : ++regularReview;
-    const authorId = `demo-${product.id}-${flagged ? 'warn' : 'user'}-${String(sequence).padStart(4,'0')}`;
+    const authorId = flagged ? `demo-cluster-${String((slot + sequence - 1) % 28 + 1).padStart(3,'0')}` : `demo-${product.id}-user-${String(sequence).padStart(4,'0')}`;
     if (flagged) warningAccounts.set(authorId, (warningAccounts.get(authorId) || 0) + 1);
     return { id:row.id, source_review_id:row.id, text:row.content, rating:row.rating, created_at:row.date,
       author_id:authorId, author_id_basis:'synthetic_scenario', original_user_id:row.userId ?? null,

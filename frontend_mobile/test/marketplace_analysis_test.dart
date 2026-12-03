@@ -6,11 +6,30 @@ import 'package:frontend_mobile/marketplace/market_analysis.dart';
 import 'package:frontend_mobile/marketplace/market_api.dart';
 
 void main() {
-  test('all 500 catalog products match the current web scenario and 80% review coverage', () {
+  test(
+    'short aliases preserve identity grouping and omit missing accounts',
+    () {
+      final rows = <Json>[
+        {'author_id': 'long-warning-id'},
+        {'author_id': null},
+        {'author_id': 'long-normal-id'},
+        {'author_id': 'long-warning-id'},
+        {'author_id': 'seed-review'},
+        {'author_id': 'unknown'},
+      ];
+      final before = jsonEncode(rows);
+      expect(accountLabels(rows), {
+        'long-warning-id': 'user001',
+        'long-normal-id': 'user002',
+      });
+      expect(jsonEncode(rows), before);
+    },
+  );
+  test('all 625 catalog products match the current web scenario and 80% review coverage', () {
     final cases = jsonDecode(
       File('test/fixtures/marketplace_web_parity.json').readAsStringSync(),
     ) as List;
-    expect(cases.length, 500);
+    expect(cases.length, 625);
     for (final raw in cases) {
       final entry = Map<String, dynamic>.from(raw as Map),
           product = Map<String, dynamic>.from(entry['product'] as Map);

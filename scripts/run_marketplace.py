@@ -35,6 +35,7 @@ except OSError as failure:
     listener.bind(('127.0.0.1',0))
 listener.listen(2048)
 port=listener.getsockname()[1]
+os.environ['VERIFICATION_BASE_URL']=f'http://127.0.0.1:{port}'
 print(f'Marketplace: http://127.0.0.1:{port}/marketplace',flush=True)
 if (mobile/'index.html').is_file():print(f'Flutter mobile: http://127.0.0.1:{port}/mobile/',flush=True)
 import uvicorn

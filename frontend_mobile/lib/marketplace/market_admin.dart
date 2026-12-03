@@ -5,12 +5,13 @@ import '../screens/login_screen.dart';
 import '../screens/workspace_screen.dart';
 import 'market_api.dart';
 import 'market_media.dart';
+import 'market_reviewer_audit.dart';
 import 'market_screens.dart';
 
 const roleNames = {
-  'SUPER_ADMIN': 'Quản trị viên',
-  'SHOP_OWNER': 'Chủ cửa hàng',
-  'MODERATOR': 'Kiểm duyệt viên',
+  'SUPER_ADMIN': 'Cấp 1 · Quản trị viên',
+  'SHOP_OWNER': 'Cấp 2 · Chủ cửa hàng',
+  'MODERATOR': 'Cấp 2 · Kiểm duyệt viên',
   'CUSTOMER': 'Khách hàng',
 };
 const statusNames = {
@@ -205,6 +206,12 @@ class _MarketAdminScreenState extends State<MarketAdminScreen> {
       appBar: AppBar(
         title: const Text('Quản trị Marketplace'),
         actions: [
+          IconButton(
+            tooltip: 'Tra cứu ID / user đáng ngờ',
+            icon: const Icon(Icons.flag_outlined),
+            onPressed: () =>
+                openMarketPage(context, const MarketReviewerAuditScreen()),
+          ),
           IconButton(
             onPressed: busy ? null : _load,
             icon: const Icon(Icons.refresh),

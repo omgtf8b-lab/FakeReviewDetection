@@ -1,12 +1,6 @@
 {
-  "note": "Artifacts remain local. Provision trusted artifacts or retrain; hashes identify the runtime artifacts at synchronization time.",
+  "note": "Runtime binaries are provisioned locally. See README.md in this directory.",
   "artifacts": [
-    {
-      "path": "fake_review_model.joblib",
-      "bytes": 1405072,
-      "sha256": "1c92b79ceada5054ea18742192be5b106bf0bea13086f1ff2057979036aba3bd",
-      "included_in_git": false
-    },
     {
       "path": "distilbert.joblib",
       "bytes": 207,
@@ -19,5 +13,29 @@
       "sha256": "d8f4db284d35c9617be6eb23140b1f9011166b394a0ed17f3d9fa3e4755f2349",
       "included_in_git": false
     }
-  ]
+  ],
+  "runtime_marketplace": {
+    "english": {
+      "path": "fake_review_model.joblib",
+      "sha256": "b626fe5a5a8a6e2897cab0ee7957f2508144bc7c1903b8e9923c196bb467462a",
+      "reproduce": "python -m ml.train_market_model --data PATH --output-dir ml/models"
+    },
+    "vietnamese_normalizer": {
+      "path": "vi_normalizer.json",
+      "source": "ViLexNorm; see README.md",
+      "reproduce": "python -m ml.train_vi_normalizer --data-dir PATH --output-dir ml/models"
+    },
+    "vietnamese_spam": {
+      "format": "safetensors",
+      "repo": "visolex/visobert-spam-binary",
+      "sha256": "d5979fa77c34476a099d39a92d6c001aec9ef2eb29b78931273f722f7a56075b",
+      "remote_code_executed": false,
+      "revision": "fe092af8120ce1070a4730cd05a1e4f4f3f5af75",
+      "files": {
+        "config.json": "529d460aca911f4ed17b30a5d456ad871634b2461c684ebf97fcf1172cbac6ad",
+        "model.safetensors": "d5979fa77c34476a099d39a92d6c001aec9ef2eb29b78931273f722f7a56075b",
+        "sentencepiece.bpe.model": "02aaf05cda4db99e86b7c76eba6258867ce4d043da0fed19c87a7d46c8b53a65"
+      }
+    }
+  }
 }

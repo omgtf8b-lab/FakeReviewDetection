@@ -4,6 +4,9 @@ import { Link, Route, Routes } from 'react-router-dom';
 import { categories, illustrations, labels, money, roles, sources } from './marketConfig';
 import { Empty, matches, Missing, PageHeading, SearchField, Status } from './MarketplaceUi';
 import Analysis from './Analysis';
+import ReviewerAudit from './ReviewerAudit';
+import AdminShopName from './AdminShopName';
+import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
 import { marketRoot, saveEntity } from './marketApi';
 import { Pagination, usePagination } from './Pagination';
@@ -30,7 +33,7 @@ const sections = {
       statusField, field('description', 'Mô tả cửa hàng', { type: 'textarea', minLength: 5, maxLength: 500 }),
     ],
     columns: [
-      ['Cửa hàng', shop => <><strong>{shop.name}</strong><small>{shop.email}</small></>],
+      ['Cửa hàng', (shop, data) => <AdminShopName shop={shop} generation={data} />],
       ['Địa điểm', shop => shop.city], ['Chủ sở hữu', (shop, data) => data.users.find(user => user.id === shop.ownerId)?.name || 'Chưa gán'],
       ['Sản phẩm', (shop, data) => data.products.filter(item => item.shopId === shop.id).length],
       ['Trạng thái', shop => <Status value={shop.status} />],
@@ -77,7 +80,7 @@ const sections = {
     fields: () => [text('name', 'Họ và tên', 80), emailField, select('role', 'Vai trò', roleOptions), statusField, field('password', 'Mật khẩu (tài khoản mới cần ít nhất 8 ký tự)', { type: 'password', optional: true, minLength: 8, maxLength: 128 })],
     columns: [
       ['Người dùng', user => <><strong>{user.name}</strong><small>{user.email}</small></>],
-      ['Vai trò', user => <code>{user.role}</code>], ['Trạng thái', user => <Status value={user.status} />],
+      ['Vai trò', user => <><code>{user.role}</code><small>{user.role === 'SUPER_ADMIN' ? 'Cấp 1 · Toàn quyền' : user.role === 'CUSTOMER' ? 'Khách hàng' : 'Cấp 2 · Quyền được giao'}</small></>], ['Trạng thái', user => <Status value={user.status} />],
     ],
   },
 };
@@ -259,7 +262,7 @@ function Overview({ data }) {
       {pending.length ? <ul className="mk-dashboard-list">{pending.slice(0, 5).map(item => <li key={item.id}><div className="mk-avatar">{item.author.slice(0, 1)}</div><div><strong>{item.author}</strong><p>{item.content}</p></div><Status value={item.status} /></li>)}</ul>
         : <Empty title="Hàng chờ đã trống" />}
       <Link className="mk-text-link" to={root + '/reviews'}>Mở quản lý bình luận <ArrowRight size={16} /></Link>
-    </section><section className="mk-panel mk-dashboard-panel mk-security"><ShieldCheck size={29} /><h2>Vai trò và phân quyền</h2><p>Xem ma trận quyền dự kiến hoặc gán vai trò cho tài khoản.</p><Link className="mk-text-link" to={root + '/roles'}>Xem ma trận quyền <ArrowRight size={16} /></Link></section></div>
+    </section><section className="mk-panel mk-dashboard-panel mk-security"><ShieldCheck size={29} /><h2>Vai trò và phân quyền</h2><p>Admin cấp 1 có toàn quyền. Cấp 2 chỉ thao tác trong vai trò được cấp.</p><Link className="mk-text-link" to={root + '/roles'}>Xem ma trận quyền <ArrowRight size={16} /></Link></section></div>
   </>;
 }
 
@@ -273,19 +276,23 @@ const permissionRows = [
 ];
 
 function Permissions({ users }) {
+  const {user} = useAuth();
   return <><PageHeading eyebrow="QUẢN TRỊ / PHÂN QUYỀN" title="Vai trò và quyền hạn" detail="Vai trò được ánh xạ từ tài khoản hiện có và kiểm tra ở Backend API."
-    action={<Link className="mk-button" to={root + '/users'}>Gán vai trò cho người dùng <ArrowRight size={16} /></Link>} />
-    <div className="mk-metric-grid">{Object.entries(roles).map(([key, detail]) => <div className="mk-panel mk-role" key={key}><ShieldCheck size={20} /><code>{key}</code><p>{detail}</p><small>{users.filter(user => user.role === key).length} tài khoản</small></div>)}</div>
-    <div className="mk-panel mk-table-scroll" role="region" aria-label="Ma trận quyền" tabIndex={0}><table><thead><tr><th scope="col">Quyền dự kiến</th>{Object.keys(roles).map(role => <th scope="col" key={role}>{role}</th>)}</tr></thead>
+    action={user?.role === 'admin' && <Link className="mk-button" to={root + '/users'}>Gán vai trò cho người dùng <ArrowRight size={16} /></Link>} />
+    <div className="mk-metric-grid">{Object.entries(roles).map(([key, detail]) => <div className="mk-panel mk-role" key={key}><ShieldCheck size={20} /><code>{key}</code><strong>{key === 'SUPER_ADMIN' ? 'Cấp 1 · Quản trị cao nhất' : key === 'CUSTOMER' ? 'Khách hàng' : 'Cấp 2 · Quyền được giao'}</strong><p>{detail}</p><small>{users.filter(user => user.role === key).length} tài khoản</small></div>)}</div>
+    <div className="mk-panel mk-table-scroll" role="region" aria-label="Ma trận quyền" tabIndex={0}><table><thead><tr><th scope="col">Quyền hệ thống</th>{Object.keys(roles).map(role => <th scope="col" key={role}>{role}</th>)}</tr></thead>
       <tbody>{permissionRows.map(([permission, assigned]) => <tr key={permission}><th scope="row">{permission}</th>{Object.keys(roles).map(role => <td key={role}>{assigned.includes(role) ? <span className="mk-granted"><Check size={16} /> Có</span> : '—'}</td>)}</tr>)}</tbody></table></div>
   </>;
 }
 
 export default function MarketplaceAdmin({ data, refresh }) {
+  const { user } = useAuth();
+  const allowed = user?.role === 'admin' ? Object.keys(sections) : user?.role === 'seller' ? ['shops','products'] : ['reviews'];
   return <Routes>
     <Route index element={<Overview data={data} />} />
-    {Object.keys(sections).map(section => <Route key={section} path={section} element={<EntityPage key={section} section={section} data={data} refresh={refresh} />} />)}
+    {allowed.map(section => <Route key={section} path={section} element={<EntityPage key={section} section={section} data={data} refresh={refresh} />} />)}
     <Route path="roles" element={<Permissions users={data.users} />} />
+    <Route path="reviewers" element={<ReviewerAudit />} />
     <Route path="analysis" element={<Analysis data={data} />} />
     <Route path="*" element={<Missing to={root} />} />
   </Routes>;

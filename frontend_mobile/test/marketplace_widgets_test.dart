@@ -28,8 +28,11 @@ void main(){
     await tester.pumpWidget(MaterialApp(home:MarketShopScreen(shop:shop,catalog:catalog)));
     await tester.ensureVisible(find.text('Sản phẩm thử'));await tester.tap(find.text('Sản phẩm thử'));await tester.pumpAndSettle();
     expect(find.text('Chi tiết sản phẩm'),findsOneWidget);
-    await tester.ensureVisible(find.text('Xem phân tích đánh giá'));await tester.tap(find.text('Xem phân tích đánh giá'));await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Xác minh đánh giá').first);await tester.tap(find.text('Xác minh đánh giá').first);await tester.pumpAndSettle();
     expect(find.text('Có thể cân nhắc mua'),findsOneWidget);
+    expect(find.textContaining('ID tài khoản:'),findsNothing);
+    expect(find.textContaining('user001'),findsNothing);
+    expect(find.textContaining('ID thuộc nhóm cảnh báo'),findsNothing);
     await tester.scrollUntilVisible(find.text('Bình luận và bằng chứng'),300,scrollable:find.byType(Scrollable).first);await tester.pumpAndSettle();
     expect(find.text('Bình luận và bằng chứng'),findsOneWidget);
     expect(tester.takeException(),isNull);

@@ -13,7 +13,7 @@ export async function saveEntity(section, item, exists) {
   return exists ? api.put(marketRoot + '/' + section + '/' + item.id, body) : api.post(marketRoot + '/' + section, body);
 }
 
-export async function readProductReviews(productId, source) {
+export async function readProductReviews(productId, source = 'internal_demo') {
   const rows = [];
   for (let page = 1; page <= 100; page += 1) {
     const result = await api.get(marketRoot + '/reviews', { product_id: productId, source, page, page_size: 200 });

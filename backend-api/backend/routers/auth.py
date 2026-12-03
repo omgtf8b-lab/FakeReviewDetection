@@ -23,7 +23,7 @@ def register_user(user: schemas.UserAuth, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=schemas.TokenResponse, summary="Đăng nhập")
-def login_user(user: schemas.UserAuth, db: Session = Depends(get_db)):
+def login_user(user: schemas.UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(models.User).filter(models.User.email == user.email.lower()).first()
     if not db_user or not verify_password(user.password, db_user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email hoặc mật khẩu không đúng")
@@ -56,7 +56,7 @@ def legacy_register(user: schemas.UserAuth, db: Session = Depends(get_db)):
 
 
 @legacy_router.post("/login", summary="Đăng nhập (tương thích phiên bản cũ)")
-def legacy_login(user: schemas.UserAuth, db: Session = Depends(get_db)):
+def legacy_login(user: schemas.UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(models.User).filter(models.User.email == user.email.lower()).first()
     if not db_user or not verify_password(user.password, db_user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email hoặc mật khẩu không đúng")

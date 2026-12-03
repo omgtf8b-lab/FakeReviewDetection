@@ -99,7 +99,7 @@ def media_evidence(reviews, inspect=False):
         'note':'Ảnh có gợi ý kích thước ≤32px trong tên URL không dùng làm bằng chứng tái sử dụng; chưa xác minh file đó là icon. Ảnh trùng hoặc video dùng cùng URL chỉ là dấu hiệu tái sử dụng. Chưa xác minh ảnh/video do AI tạo, nội dung liên quan sản phẩm hay người thật; chưa đọc khung hình/âm thanh video.'}
 
 
-def analyze(collected, inspect_media=False):
+def analyze(collected, inspect_media=False, run_nlp=True):
     collected=public_collection(collected)
     # Stable IDs remove pagination duplicates; never double-count identical source records.
     seen=set();reviews=[]
@@ -124,6 +124,14 @@ def analyze(collected, inspect_media=False):
     media=media_evidence(reviews,inspect_media)
     reused={rid for group in media['duplicate_groups'] for rid in group['review_ids']}
     author_counts=Counter(r.get('author_id') for r in reviews if r.get('author_id'))
+    from services.review_model import ReviewInput, review_model
+    model_inputs = [ReviewInput(r['id'], r['text'],
+        'en' if english_supported(r)[0] else r.get('language', 'unknown'),
+        {'platform': collected.get('platform')}) for r in reviews
+        if len(normalize(r['text']).split()) >= 3 and not label_only_text(r['text'])]
+    model_values = ((review_model.infer_batch(model_inputs) if hasattr(review_model, 'infer_batch')
+                    else [review_model.infer(item) for item in model_inputs]) if run_nlp else [])
+    model_results = {item.review_id: value for item, value in zip(model_inputs, model_values)}
     analyzed=[];nlp_count=0
     for row in reviews:
         reasons=[];normal=normalize(row['text']);words=normal.split()
@@ -137,17 +145,18 @@ def analyze(collected, inspect_media=False):
         if row['id'] in reused:reasons.append({'code':'reused_media','message':'Ảnh/video có dấu hiệu tái sử dụng trong mẫu review.'})
         if row.get('author_id') and author_counts[row['author_id']]>=3:reasons.append({'code':'repeated_author','message':'Cùng mã tác giả xuất hiện ít nhất ba lần trong mẫu; có thể là review cập nhật, cần đối chiếu.'})
         supported,language_method=english_supported(row);prediction=None
-        from services.review_model import ReviewInput, review_model
-        model_result=review_model.infer(ReviewInput(row['id'],row['text'],
-            'en' if supported and len(words)>=3 else row.get('language','unknown'),
-            {'platform':collected.get('platform')})) if len(words)>=3 and not fragment else {
-                'status':'extraction_fragment' if fragment else 'insufficient_text','review_id':row['id'],'task':'review_OR_CG',
+        model_result=model_results.get(row['id']) or {
+                'status':'not_requested' if not run_nlp else 'extraction_fragment' if fragment else 'insufficient_text','review_id':row['id'],'task':'review_OR_CG',
                 'language':row.get('language','unknown'),'score_semantics':None,
                 'label':None,'score':None,'evidence':[],'model_version':None}
         if supported and len(words)>=3:
             if model_result.get('legacy_prediction'):
-                prediction=model_result['legacy_prediction'];nlp_count+=1
+                prediction=model_result['legacy_prediction']
                 if prediction['fake_probability']>=.8:reasons.append({'code':'english_or_cg_model','message':'Model tiếng Anh nhận thấy dấu hiệu nội dung sinh tự động; không xác minh gian lận.'})
+        if model_result.get('status') == 'analyzed':
+            nlp_count += 1
+            if model_result.get('task') == 'review_spam' and model_result.get('score', 0) >= .8:
+                reasons.append({'code': 'vietnamese_spam_model', 'message': 'AI tiếng Việt nhận thấy dấu hiệu spam (điểm model từ 80%); cần đối chiếu nội dung, chưa xác minh tài khoản spam.'})
         analyzed.append({**row,'display_images':display_review_images(row.get('images',[]),collected.get('platform')),'data_quality':{'flags':quality_flags,'text_usable':bool(row['text'].strip()) and not fragment},
             'signals':reasons,'assessment':'insufficient_data' if fragment else 'needs_review' if reasons else 'no_obvious_signals' if row['text'].strip() else 'insufficient_data',
             'nlp':prediction,'model_analysis':{k:v for k,v in model_result.items() if k!='legacy_prediction'},'language_method':language_method,'identity':'not_verified'})
@@ -179,11 +188,11 @@ def analyze(collected, inspect_media=False):
             'rating_distribution':dict(Counter(str(r['rating']) for r in analyzed if r.get('rating') is not None)),
             'nlp_reviews':nlp_count,'reported_total':reported,'coverage':'partial' if reported and total<reported else 'unknown',
             'verdict':verdict,'product_authenticity':'not_verified','human_authorship':'not_verified'},
-        'analysis_version':'review-analysis-v1','rules_version':'review-signals-v1',
+        'analysis_version':'review-analysis-v2-multilingual-nlp','rules_version':'review-signals-v2-nlp',
         'analyzed_at':datetime.now(timezone.utc).isoformat(),
         'limitations':['Kết quả chỉ áp dụng cho mẫu lấy được, không đại diện toàn bộ sản phẩm hoặc shop.',
             'Không xác minh hàng thật/hàng giả hoặc người thật/bot từ link và review.',
             'Tỷ lệ có dấu hiệu không phải xác suất review giả. Ít hơn 5 review được đánh dấu chưa đủ dữ liệu.',
-            'Model hiện tại chỉ hỗ trợ tiếng Anh OR/CG; review tiếng Việt được kiểm tra bằng quy tắc, chưa có điểm NLP tiếng Việt.',
+            'AI tiếng Việt dùng model công khai visolex/visobert-spam-binary; tiếng Anh dùng SVM OR/CG huấn luyện cục bộ. Hai điểm phản ánh hai tác vụ khác nhau, không phải điểm chất lượng sản phẩm.',
             'Chưa đánh giá nội dung ngữ nghĩa/AI của ảnh và video.',
             'Nhãn đứng riêng như Design: là lỗi/thiếu dữ liệu trích xuất, không tự coi là spam; ảnh gợi ý kích thước rất nhỏ không dùng làm bằng chứng ảnh review trùng.']}.items()}

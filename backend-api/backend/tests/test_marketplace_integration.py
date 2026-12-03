@@ -8,9 +8,11 @@ import main, models, database
 import marketplace_models as m
 import extended_models as ex
 from auth import get_current_user
+from auth import hash_password
 from database import Base, get_db
 from routers import product_links
 from services.marketplaces import identify_url, CollectionError
+from services.reviewer_audit import classify, warning_count, product_slot
 
 
 @pytest.fixture
@@ -70,6 +72,37 @@ def test_internal_analysis_uses_saved_rows_and_shared_history(market):
         identify_url('frd-marketplace://product/product-a')
 
 
+def test_shop_overview_uses_all_active_products_and_lists_low_ratings_without_ids(market, monkeypatch):
+    import services.review_model as boundary
+    class NoNLP:
+        def infer_batch(self, rows):
+            raise AssertionError('Shop overview must not pretend to run NLP for all products')
+    monkeypatch.setattr(boundary, 'review_model', NoNLP())
+    client, factory, actor = market
+    with factory() as db:
+        db.add_all([m.MarketProduct(id='bad-product',shop_id='shop-a',name='Sản phẩm sao thấp',category='Gia dụng',price=100),
+            m.MarketProduct(id='no-reviews',shop_id='shop-a',name='Chưa có bình luận',category='Gia dụng',price=100),
+            m.MarketProduct(id='not-public',shop_id='shop-a',name='Ẩn',category='Gia dụng',price=100,status='inactive')])
+        db.flush()
+        db.add_all([m.MarketReview(id=f'bad-review-{i}',product_id='bad-product',author='Khách',content=f'Sản phẩm hoạt động không tốt ở lần dùng số {i}',rating=1,source='internal_demo',data_kind='user_supplied_unverified',status='approved',user_id=3 if i==0 else None) for i in range(30)])
+        db.commit()
+    actor['id']=3
+    response=client.get('/api/marketplace/shops/shop-a/assessment')
+    assert response.status_code==200,response.text
+    result=response.json()
+    assert result['total_products']==3 and result['products_with_reviews']==2
+    assert result['risky_products']==1 and result['risky_percentage']==33.33
+    assert result['warning'] is True and result['low_rated_products']==1
+    assert result['low_rated_items'][0]['id']=='bad-product'
+    assert result['low_rated_items'][0]['average_stars']==1
+    assert 'author_id' not in response.text and 'user_id' not in response.text
+    with factory() as db:
+        db.get(m.MarketProduct,'bad-product').status='inactive';db.commit()
+    updated=client.get('/api/marketplace/shops/shop-a/assessment').json()
+    assert updated['total_products']==2 and updated['risky_products']==0 and not updated['warning']
+    assert client.get('/api/marketplace/shops/missing/assessment').status_code==404
+
+
 def test_owner_boundary_and_moderation(market):
     client,factory,actor = market
     body={'name':'Changed','shopId':'shop-a','category':'Gia dụng','price':10,'stock':1}
@@ -95,6 +128,77 @@ def test_invalid_data_and_self_lock(market):
     assert client.put('/api/marketplace/users/1',json={'name':'Admin','email':'user1@example.com','role':'CUSTOMER','status':'inactive'}).status_code==409
     assert client.delete('/api/marketplace/shops/shop-a').status_code==409
     assert client.post('/api/marketplace/products',json={'name':'Bad','shopId':'shop-a','category':'Other','price':1}).status_code==422
+
+
+def test_cross_shop_activity_alone_is_not_spam():
+    rows = [dict(shop_id=f'shop-{i%3}',content=f'Trải nghiệm độc lập số {i}',date=f'2026-11-{i+1:02}',rating=5) for i in range(6)]
+    assert classify(rows) == ([], 0)
+    repeated = [dict(row, content='Nội dung giống nhau') for row in rows]
+    reasons, flagged = classify(repeated)
+    assert reasons and flagged == 6
+    assert classify([dict(row, shop_id='one-shop') for row in repeated]) == ([],0)
+    burst = [dict(row,date='2026-11-30') for row in rows]
+    assert classify(burst)[1] == 6
+
+
+def test_existing_short_password_login_does_not_relax_registration(market):
+    client, factory, _ = market
+    with factory() as db:
+        db.get(models.User, 3).password_hash = hash_password('123456')
+        db.commit()
+    body = {'email':'user3@example.com','password':'123456'}
+    assert client.post('/api/auth/login',json=body).status_code == 200
+    assert client.post('/api/login',json=body).status_code == 200
+    assert client.post('/api/auth/login',json={**body,'password':'wrong'}).status_code == 401
+    assert client.post('/api/auth/register',json={'email':'new@example.com','password':'123456'}).status_code == 422
+
+
+def test_reviewer_audit_access_search_and_evidence(market):
+    client, factory, actor = market
+    with factory() as db:
+        for i in range(3):
+            db.add(m.MarketShop(id=f'audit-shop-{i}', name=f'Shop {i}',category='Gia dụng',owner_id=2))
+            db.flush()
+            db.add(m.MarketProduct(id=f'audit-product-{i}',shop_id=f'audit-shop-{i}',name=f'Sản phẩm {i}',category='Gia dụng',price=100))
+            db.flush()
+            for j in range(2):
+                db.add(m.MarketReview(id=f'audit-review-{i}-{j}',product_id=f'audit-product-{i}',user_id=3,
+                    author='Khách',content='Nội dung lặp lại của tài khoản cần kiểm tra',rating=5,
+                    source='internal_demo',data_kind='user_supplied_unverified',status='approved'))
+        db.commit()
+    value=client.get('/api/marketplace/reviewer-audit?mode=live&q=user003').json()
+    assert value['total']==1 and value['items'][0]['id']=='003'
+    row=value['items'][0]
+    assert row['shop_count']==3 and row['reviews']==6 and row['status']=='suspicious'
+    assert 'evidence' not in row
+    detail=client.get('/api/marketplace/reviewer-audit?mode=live&account_id=3').json()['items'][0]
+    assert len(detail['evidence'])==6 and detail['average_stars']==5
+    actor['id']=3
+    assert client.get('/api/marketplace/reviewer-audit').status_code==403
+    actor['id']=4
+    assert client.get('/api/marketplace/reviewer-audit?mode=live').status_code==200
+    assert client.post('/api/marketplace/users',json={'name':'Escalate','email':'new@example.com','role':'SUPER_ADMIN','status':'active','password':'password123'}).status_code==403
+    actor['id']=5
+    assert client.get('/api/marketplace/reviewer-audit?mode=live').json()['total']==0
+    assert client.get('/api/marketplace/reviewer-audit?mode=demo').status_code==403
+
+
+def test_demo_audit_matches_shared_warning_id_fixture(market):
+    from services.demo_review_fixture import fixture
+    client, factory, _ = market
+    with factory() as db:
+        db.add(m.MarketProduct(id='home-1-p1',shop_id='shop-a',name='Demo',category='Gia dụng',price=100,sold=1250,data_kind='synthetic'))
+        db.flush()
+        db.add_all([m.MarketReview(id=f'home-1-p1-r{i+1}',product_id='home-1-p1',author='Demo',
+            content=fixture('home-1-p1',f'home-1-p1-r{i+1}',5,1000)['content'],rating=5,source='internal_demo',data_kind='synthetic',status='approved') for i in range(1000)])
+        db.commit()
+    value=client.get('/api/marketplace/reviewer-audit?mode=demo').json()
+    assert value['total']==28 and value['summary']['reviews']==220
+    assert sum(row['reviews'] for row in value['items'])==220
+    assert value['items'][0]['identity_key']=='demo-cluster-001'
+    assert value['items'][0]['data_kind']=='synthetic'
+    assert product_slot('home-1-p1')==0 and product_slot('cooling-5-p25')==499
+    assert warning_count('home-1-p1',1000)==220
 
 
 def test_internal_default_uses_all_approved_rows_beyond_1000_and_preserves_actual_account_ids(market):

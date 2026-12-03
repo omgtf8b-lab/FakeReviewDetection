@@ -1,12 +1,52 @@
 import 'market_api.dart';
 
+int cautionProductCount(String shopId) {
+  if (const {'home-2','fashion-1','beauty-3','cooling-1','home-6'}.contains(shopId)) return 7;
+  final parts=shopId.split('-');
+  return 1+(['home','fashion','beauty','cooling'].indexOf(parts[0])+int.parse(parts[1]))%3;
+}
+
+int catalogSlot(String sector,int shop,int product) {
+  final group=['home','fashion','beauty','cooling'].indexOf(sector);
+  return (shop<=5 ? group*125+(shop-1)*25 : 500+group*50+(shop-6)*25)+product-1;
+}
+
+Map<String, String> accountLabels(List<Json> rows) {
+  final labels = <String, String>{};
+  for (final row in rows) {
+    final id = '${row['author_id'] ?? ''}'.trim();
+    if (id.isEmpty ||
+        id.startsWith('seed-') ||
+        RegExp(
+          r'^(unknown|null|none|hidden|undefined|n/a|0)$',
+          caseSensitive: false,
+        ).hasMatch(id))
+      continue;
+    final cluster = RegExp(r'^demo-cluster-(\d+)$').firstMatch(id);
+    final regular = RegExp(
+      r'^demo-(home|fashion|beauty|cooling)-([1-7])-p(\d+)-user-(\d+)$',
+    ).firstMatch(id);
+    var number = labels.length + 1;
+    if (cluster != null) {
+      number = int.parse(cluster[1]!);
+    } else if (regular != null) {
+      final slot = catalogSlot(regular[1]!,int.parse(regular[2]!),int.parse(regular[3]!));
+      number = 1000 + slot * 4000 + int.parse(regular[4]!);
+    } else if (RegExp(r'^[1-9]\d*$').hasMatch(id)) {
+      number = int.parse(id);
+    }
+    labels.putIfAbsent(id, () => 'user${number.toString().padLeft(3, '0')}');
+  }
+  return labels;
+}
+
 String? scenarioFor(Json product) {
   if (product['data_kind'] != 'synthetic') return null;
   final m = RegExp(
-    r'^(home|fashion|beauty|cooling)-([1-5])-p([1-9]|1\d|2[0-5])$',
+    r'^(home|fashion|beauty|cooling)-([1-7])-p([1-9]|1\d|2[0-5])$',
   ).firstMatch('${product['id']}');
   if (m == null || product['shopId'] != '${m[1]}-${m[2]}') return null;
-  return int.parse(m[3]!) <= 20 ? 'favorable' : 'caution';
+  return int.parse(m[3]!) <= 25-cautionProductCount('${product['shopId']}') ? 'favorable' : 'caution';
 }
 
 double rounded(num value) => (value * 100).round() / 100;
@@ -142,8 +182,16 @@ Json? demoAnalysis(Json product, List<Json> reviews) {
   for (var i = 0; i < rows.length; i++) {
     final row = rows[i], flag = flagged.contains(i);
     final sequence = flag ? (warningIndex++ ~/ 5) + 1 : ++normalIndex;
-    final uid =
-        'demo-${product['id']}-${flag ? 'warn' : 'user'}-${sequence.toString().padLeft(4, '0')}';
+    final sector = [
+      'home',
+      'fashion',
+      'beauty',
+      'cooling',
+    ].indexOf('${product['id']}'.split('-')[0]);
+    final slot = catalogSlot(['home','fashion','beauty','cooling'][sector],shopNumber,productNumber);
+    final uid = flag
+        ? 'demo-cluster-${((slot + sequence - 1) % 28 + 1).toString().padLeft(3, '0')}'
+        : 'demo-${product['id']}-user-${sequence.toString().padLeft(4, '0')}';
     if (flag) warnings[uid] = (warnings[uid] ?? 0) + 1;
     output.add({
       'id': row['id'],

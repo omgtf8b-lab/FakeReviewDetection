@@ -9,6 +9,7 @@ import 'market_api.dart';
 import 'market_analysis.dart';
 import 'market_media.dart';
 import 'market_result.dart';
+import 'verification_product_picker.dart';
 
 void openMarketPage(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -639,9 +640,22 @@ class _MarketProductScreenState extends State<MarketProductScreen> {
               onPressed: () =>
                   openMarketPage(context, MarketAnalysisScreen(product: p)),
               icon: const Icon(Icons.fact_check_outlined),
-              label: const Text('Xem phân tích đánh giá'),
+              label: const Text('Xác minh đánh giá'),
             ),
-            marketHeading('Bình luận sản phẩm'),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              children: [
+                marketHeading('Bình luận sản phẩm'),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      openMarketPage(context, MarketAnalysisScreen(product: p)),
+                  icon: const Icon(Icons.verified_user_outlined, size: 17),
+                  label: const Text('Xác minh đánh giá'),
+                ),
+              ],
+            ),
             if (error != null)
               TextButton(
                 onPressed: _load,
@@ -753,12 +767,7 @@ class _MarketAnalysisScreenState extends State<MarketAnalysisScreen> {
       error = null;
     });
     try {
-      if (scenarioFor(widget.product) != null) {
-        final rows = await MarketApi.allReviews('${widget.product['id']}');
-        final value = demoAnalysis(widget.product, rows);
-        if (value == null) throw Exception('Chưa có bình luận demo đã duyệt.');
-        if (mounted) setState(() => result = value);
-      } else {
+      {
         if (!AuthState.instance.isAuthenticated) {
           throw Exception('Vui lòng đăng nhập để phân tích.');
         }
@@ -805,13 +814,12 @@ class _MarketAnalysisScreenState extends State<MarketAnalysisScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Phân tích đánh giá')),
+    appBar: AppBar(title: const Text('Phân tích đánh giá'),actions:[IconButton(tooltip:'Tìm sản phẩm',icon:const Icon(Icons.search),onPressed:()=>showModalBottomSheet<void>(context:context,isScrollControlled:true,builder:(sheet)=>VerificationProductPicker(onSelect:(product){Navigator.of(sheet).pop();openMarketPage(context,MarketAnalysisScreen(product:product));}))) ]),
     body: busy
         ? const Center(child: CircularProgressIndicator())
         : error != null
         ? marketError(error!, () {
-            if (!AuthState.instance.isAuthenticated &&
-                scenarioFor(widget.product) == null) {
+            if (!AuthState.instance.isAuthenticated) {
               openMarketPage(context, const LoginScreen());
             } else {
               _load();
@@ -828,7 +836,7 @@ class _MarketAnalysisScreenState extends State<MarketAnalysisScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              if (result != null) MarketResult(result: result!),
+              if (result != null) MarketResult(result: result!,onInspectProduct:(product)=>openMarketPage(context,MarketAnalysisScreen(product:product))),
             ],
           ),
   );

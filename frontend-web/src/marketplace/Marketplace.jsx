@@ -13,6 +13,9 @@ import { readProductReviews } from './marketApi';
 import { Empty, matches, Missing, PageHeading, SearchField } from './MarketplaceUi';
 import './marketplace.css';
 import './catalog-additions.css';
+import './review-audit.css';
+import ReviewTrust from './ReviewTrust';
+import { verificationLink } from './reviewLinks';
 
 const base = '/marketplace';
 const admin = base + '/admin';
@@ -22,6 +25,7 @@ const adminNav = [
   ['Sản phẩm', admin + '/products', Package], ['Bình luận', admin + '/reviews', MessageSquareText],
   ['Người dùng', admin + '/users', Users], ['Vai trò', admin + '/roles', ShieldCheck],
   ['Phân tích review', admin + '/analysis', ChartNoAxesColumn],
+  ['Tài khoản đáng ngờ', admin + '/reviewers', ShieldCheck],
 ];
 
 function Navigation({ items }) {
@@ -57,7 +61,7 @@ function StoreShell({ children, isAdmin, storageError }) {
     </header>
     {storageError && <div className="mk-storage" role="alert">Bộ nhớ trình duyệt không khả dụng. Thay đổi chỉ được giữ trong phiên này.</div>}
     {isAdmin ? <div className="mk-admin-layout">
-      <aside className="mk-sidebar"><span className="mk-eyebrow">KHÔNG GIAN QUẢN TRỊ</span><nav aria-label="Quản trị"><Navigation items={adminNav} /></nav></aside>
+      <aside className="mk-sidebar"><span className="mk-eyebrow">KHÔNG GIAN QUẢN TRỊ</span><nav aria-label="Quản trị"><Navigation items={adminNav.filter(([,to])=>user?.role==='admin' || !['/marketplace/admin/users',...(user?.role==='engineer'?['/marketplace/admin/shops','/marketplace/admin/products']:['/marketplace/admin/reviews'])].includes(to))} /></nav></aside>
       <main className="mk-admin-main">{children}</main>
     </div> : <main className="mk-container">{children}</main>}
     <footer className="mk-footer"><div><strong>FRD Market</strong><Link to="/review-check">Kiểm tra đánh giá <ArrowRight size={15} /></Link></div></footer>
@@ -204,10 +208,11 @@ function ProductDetail({ products, shops, onAdd }) {
         {product.bestseller && <span className="mk-bestseller">Top bán chạy của cửa hàng</span>}<strong className="mk-price">{money(product.price)}</strong><p>Đã bán {(product.sold || 0).toLocaleString('vi-VN')} · {visible.length.toLocaleString('vi-VN')} bình luận</p><p>{product.description}</p>
         <div className="mk-inline"><span><Package size={17} /> {product.stock ? 'Còn ' + product.stock + ' trong kho' : 'Hết hàng'}</span>
           <span><MessageSquareText size={17} /> {average ? average + ' / 5 từ ' + visible.length + ' bình luận' : 'Chưa có bình luận'}</span></div>
-        <Link className="mk-button mk-button-outline" to={admin + '/analysis?product=' + encodeURIComponent(product.id)}>Xem màn hình phân tích <ArrowRight size={16} /></Link>
+        <Link className="mk-button mk-button-outline" to={verificationLink(product.id)}>Xác minh đánh giá <ArrowRight size={16} /></Link>
+        <ReviewTrust product={product} reviews={productReviews}/>
       </div>
     </section>
-    {reviewError && <p role="alert">{reviewError}</p>}<section className="mk-section mk-review-grid" id="reviews"><div><SectionHeading title="Bình luận sản phẩm" detail={visible.length + ' bình luận đã duyệt'} />
+    {reviewError && <p role="alert">{reviewError}</p>}<section className="mk-section mk-review-grid" id="reviews"><div><div className="mk-review-title-actions"><SectionHeading title="Bình luận sản phẩm" detail={visible.length + ' bình luận đã duyệt'} /><Link className="mk-button mk-button-outline mk-verify-button" to={verificationLink(product.id)}><ShieldCheck size={17}/> Xác minh đánh giá</Link></div>
       {visible.length ? <div className="mk-review-list">{pager.items.map(review => <article className="mk-panel mk-review" key={review.id}>
         <div className="mk-review-head"><div className="mk-avatar">{review.author.slice(0, 1)}</div><div><strong>{review.author}</strong><small>{review.date}</small></div><span className="mk-source">{sources[review.source]}</span></div>
         <span className="mk-stars" aria-label={review.rating + ' sao'}>{'★'.repeat(review.rating)}<span>{'☆'.repeat(5 - review.rating)}</span></span><p>{review.content}</p>
